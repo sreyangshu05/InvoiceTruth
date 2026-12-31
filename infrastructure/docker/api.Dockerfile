@@ -48,6 +48,6 @@ EXPOSE 8000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD-SHELL python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:' + os.getenv('PORT', '8000') + '/healthz')" || exit 1
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:' + os.getenv('PORT', '8000') + '/healthz')"
 
 CMD ["sh", "-c", "exec uvicorn invoicetruth.api.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
