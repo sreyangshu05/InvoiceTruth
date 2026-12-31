@@ -1,0 +1,69 @@
+flowchart LR
+    subgraph clientBoundary["TB-0: Public Client Boundary"]
+        user["Owner / Bookkeeper / Receiver / Auditor"]
+        browser["Browser / Mobile Browser"]
+        user --> browser
+    end
+
+    subgraph edgeBoundary["TB-1: Application Edge"]
+        cdn["Static Web Hosting / CDN"]
+        ingress["HTTPS API Ingress<br/>Rate limits • request size limits"]
+        browser -->|"Static assets"| cdn
+        browser -->|"REST / JSON + OIDC session"| ingress
+    end
+
+    subgraph appBoundary["TB-2: InvoiceTruth Application Runtime"]
+        web["React + TypeScript SPA"]
+        api["Stateless Application API<br/>FastAPI<br/>AuthZ • tenant context • domain use cases"]
+        outbox["Outbox Dispatcher"]
+        ocrWorkers["OCR / File Workers<br/>CPU/GPU and provider limits"]
+        domainWorkers["Import / Match / Export Workers"]
+        emailAdapter["Inbound Email Adapter"]
+        web -->|"HTTPS API"| ingress
+        ingress --> api
+        emailAdapter -->|"Validated tenant upload request"| api
+        api -->|"transactional job + outbox"| db
+        api -->|"scoped upload / download URL"| blob
+        api -->|"authorization / identity"| idp
+        outbox -->|"at-least-once jobs"| queue
+        queue --> ocrWorkers
+        queue --> domainWorkers
+        ocrWorkers -->|"status / extraction version"| db
+        domainWorkers -->|"domain result / audit"| db
+        ocrWorkers -->|"read original / write derived output"| blob
+        domainWorkers -->|"read / write export"| blob
+    end
+
+    subgraph dataBoundary["TB-3: Regional Tenant Data Plane"]
+        db[("Managed PostgreSQL<br/>Tenant/RLS • evidence metadata<br/>workflows • audit • outbox")]
+        blob[("Private Object Storage<br/>Originals • SHA-256 • versions")]
+        queue[["Managed Queue + DLQ"]]
+        kms["KMS / Secret Manager"]
+        telemetry["OpenTelemetry Pipeline<br/>Redacted logs / metrics / traces"]
+        api -. "service identity" .-> kms
+        ocrWorkers -. "correlated telemetry" .-> telemetry
+        domainWorkers -. "correlated telemetry" .-> telemetry
+    end
+
+    subgraph externalBoundary["TB-4: External Providers"]
+        idp["OIDC Identity Provider"]
+        emailService["Email Gateway / Webhook"]
+        ocrProvider["OCR / Document AI<br/>D-05 / D-07 approval required"]
+        accounting["Accounting APIs<br/>V1.5"]
+        bank["Consented Bank Feeds<br/>V2.0"]
+    end
+
+    emailService -->|"Inbound message webhook"| emailAdapter
+    ocrWorkers -->|"Async OCR request"| ocrProvider
+    ocrProvider -->|"Extraction result"| ocrWorkers
+    api -. "future adapter" .-> accounting
+    api -. "future adapter" .-> bank
+
+    classDef userNode fill:#fff6dd,stroke:#b7791f,color:#46340b;
+    classDef appNode fill:#e8f2ff,stroke:#3167a8,color:#102a43;
+    classDef dataNode fill:#e9f7ef,stroke:#38845b,color:#173d29;
+    classDef extNode fill:#f3e8ff,stroke:#8055a5,color:#302040;
+    class user,browser userNode;
+    class cdn,ingress,web,api,outbox,ocrWorkers,domainWorkers,emailAdapter appNode;
+    class db,blob,queue,kms,telemetry dataNode;
+    class idp,emailService,ocrProvider,accounting,bank extNode;

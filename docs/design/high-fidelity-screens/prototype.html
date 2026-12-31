@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Static high-fidelity design proposal for InvoiceTruth screens.">
+  <title>InvoiceTruth | High-Fidelity Screen Gallery</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    .topbar {
+      height: var(--header-height); display: flex; align-items: center; gap: 20px;
+      padding: 0 22px; background: var(--surface); border-bottom: 1px solid var(--border-subtle);
+      position: sticky; top: 0; z-index: var(--z-index-header);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 220px; color: var(--ink); font-size: 15px; font-weight: 750; }
+    .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-lg); color: var(--action-ink); background: var(--teal); font-size: var(--font-size-md); }
+    .org-switch { padding: var(--space-2) var(--space-3); border: var(--border-width-default) solid var(--border-subtle); border-radius: var(--radius-md); min-width: 180px; }
+    .global-search { max-width: 460px; width: 100%; margin-right: auto; }
+    .global-search input { width: 100%; min-height: 38px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--canvas); }
+    .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--teal-soft); color: var(--teal); font-weight: var(--font-weight-bold); }
+    .layout { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: calc(100vh - var(--header-height)); }
+    .sidebar { padding: 16px 12px; background: var(--surface); border-right: 1px solid var(--border-subtle); }
+    .nav-group { margin: 0 0 18px; }
+    .nav-title { padding: 0 10px 6px; color: var(--muted); font-size: var(--font-size-xxs); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-caps); text-transform: uppercase; }
+    .nav-item { width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin: 2px 0; padding: 7px 10px; border-color: transparent; text-align: left; color: var(--ink-secondary); background: transparent; font-size: 13px; }
+    .nav-item:hover { background: var(--surface-subtle); }
+    .nav-item.active { color: var(--teal); border-color: var(--teal-border); background: var(--teal-soft); font-weight: var(--font-weight-bold); }
+    .nav-item .nav-tag { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .content { min-width: 0; padding: 26px 30px 48px; }
+    .demo-note { margin: 0 0 18px; padding: 9px 12px; border: 1px solid var(--border-subtle); border-radius: 6px; color: var(--ink-secondary); background: var(--surface); font-size: 12px; }
+    .screen { display: none; max-width: 1440px; margin: 0 auto; }
+    .screen.active { display: block; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .page-head h1 { margin: 2px 0 5px; }
+    .page-head p { color: var(--muted); margin: 0; }
+    .screen-subtitle { color: var(--muted); margin: -12px 0 20px; }
+    .metric-card { padding: 16px; }
+    .metric-card .metric { margin: 8px 0; }
+    .metric-caption { font-size: 12px; color: var(--muted); }
+    .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
+    .card-heading h2, .card-heading h3 { margin: 0; }
+    .compact-list { padding: 0 16px; }
+    .compact-list .list-row:last-child { border-bottom: 0; }
+    .pill-link { color: var(--teal); font-weight: 650; }
+    .page-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; color: var(--muted); font-size: 12px; }
+    .document-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); gap: 16px; }
+    .document-preview { min-height: 520px; padding: 26px; background: #e8edf0; display: grid; place-items: start center; }
+    .paper { width: min(100%, 520px); min-height: 470px; padding: 32px; border: 1px solid #d5dce1; background: #fff; color: #233746; box-shadow: 0 2px 8px rgb(23 50 77 / 8%); }
+    .paper h3 { font-size: 17px; }
+    .paper-line { height: 8px; margin: 12px 0; background: #e5eaed; border-radius: 3px; }
+    .paper-line.short { width: 48%; }
+    .paper-line.medium { width: 72%; }
+    .paper-highlight { outline: 2px solid #006b64; outline-offset: 3px; background: #ddf1ee; }
+    .field-list { padding: 14px; }
+    .extract-field { padding: 11px 0; border-bottom: 1px solid var(--border-subtle); }
+    .extract-field:last-child { border: 0; }
+    .extract-field .field-value { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; font-weight: 650; }
+    .confidence { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .auth-stage { min-height: 650px; display: grid; place-items: center; }
+    .auth-card { width: min(100%, 440px); padding: 30px; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 8px; }
+    .auth-card .brand { margin-bottom: 26px; }
+    .auth-card .field { margin: 16px 0; }
+    .auth-card .btn-primary { width: 100%; }
+    .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 18px 0; font-size: 12px; }
+    .auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: var(--border-subtle); }
+    .stepper { display: flex; gap: 10px; margin-bottom: 22px; }
+    .step { flex: 1; padding-top: 8px; border-top: 3px solid var(--border-subtle); color: var(--muted); font-size: 11px; }
+    .step.current { border-color: var(--teal); color: var(--teal); font-weight: 700; }
+    .record-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 16px; }
+    .record-summary .eyebrow { margin-bottom: 4px; }
+    .evidence-item { padding: 13px 0; border-bottom: 1px solid var(--border-subtle); }
+    .evidence-item:last-child { border: 0; }
+    .timeline { border-left: 2px solid var(--border-subtle); margin: 12px 0 0 7px; padding-left: 18px; }
+    .timeline-item { position: relative; padding: 0 0 20px; }
+    .timeline-item::before { content: ""; position: absolute; width: 8px; height: 8px; left: -23px; top: 5px; border: 2px solid var(--surface); border-radius: 50%; background: var(--teal); }
+    .bar-row { display: grid; grid-template-columns: 130px 1fr 44px; gap: 10px; align-items: center; margin: 13px 0; font-size: 12px; }
+    .bar-track { height: 10px; overflow: hidden; border-radius: 8px; background: var(--surface-subtle); }
+    .bar-fill { height: 100%; border-radius: inherit; background: var(--teal); }
+    .gallery-public { display: none; }
+    .screen[data-context="public"] ~ * { display: none; }
+    .staff-banner { border-left: 4px solid var(--blue); background: var(--surface-subtle); padding: 10px 13px; margin-bottom: 16px; }
+    .screen-label { display: inline-flex; margin-left: 8px; padding: 2px 7px; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--muted); font-size: 10px; vertical-align: middle; font-weight: 650; }
+    .switch-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border-subtle); }
+    .screen[data-kind="auth"] .page-head { display: none; }
+    .layout.auth-mode, .layout.public-mode, .layout.staff-mode { display: block; }
+    .layout.auth-mode .sidebar, .layout.public-mode .sidebar, .layout.staff-mode .sidebar { display: none; }
+    .layout.auth-mode .content { max-width: 760px; margin: 0 auto; padding-top: 24px; }
+    .layout.auth-mode .demo-note { display: none; }
+    .layout.public-mode .content, .layout.staff-mode .content { max-width: 1280px; margin: 0 auto; }
+    body.auth-context .topbar > :not(.brand),
+    body.public-context .topbar > :not(.brand),
+    body.staff-context .topbar > :not(.brand):not(#theme-toggle) { display: none; }
+    @media (max-width: 1200px) {
+      :root { --sidebar-width: 220px; }
+      .content { padding: 22px 18px 36px; }
+      .document-layout { grid-template-columns: 1fr; }
+      .document-preview { min-height: 420px; }
+    }
+    @media (max-width: 768px) {
+      .topbar { gap: 9px; padding: 0 12px; }
+      .brand { min-width: auto; }
+      .brand .brand-name, .org-switch, .global-search { display: none; }
+      .layout { display: block; }
+      .sidebar { display: flex; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+      .sidebar nav { flex: 0 0 max-content; }
+      .nav-group { display: flex; align-items: center; gap: 4px; margin: 0; }
+      .nav-title { display: none; }
+      .nav-item { width: auto; flex: 0 0 auto; white-space: nowrap; }
+      .content { padding: 18px 12px 32px; }
+      .page-head { flex-direction: column; }
+      .page-head h1 { font-size: 23px; }
+      .record-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .page-actions { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">I</span><span class="brand-name">InvoiceTruth</span></div>
+    <button class="org-switch" aria-label="Organization switcher">Northwind Trading <span aria-hidden="true">⌄</span></button>
+    <div class="global-search"><input type="search" aria-label="Search" placeholder="Search documents, suppliers, or records"></div>
+    <button class="btn-quiet" aria-label="Notifications">Notifications <span class="status warn">3</span></button>
+    <button id="theme-toggle" aria-label="Toggle review-only dark theme">Theme</button>
+    <div class="avatar" aria-label="Signed in as Alex Morgan">AM</div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Design gallery navigation">
+      <nav class="nav-group">
+        <div class="nav-title">Workspace</div>
+        <button class="nav-item active" data-target="dashboard">Overview</button>
+        <button class="nav-item" data-target="documents">Documents</button>
+        <button class="nav-item" data-target="doc-detail">Document detail</button>
+        <button class="nav-item" data-target="ocr-review">OCR review</button>
+        <button class="nav-item" data-target="suppliers">Suppliers</button>
+        <button class="nav-item" data-target="supplier-detail">Supplier detail</button>
+        <button class="nav-item" data-target="purchase-orders">Purchase orders</button>
+        <button class="nav-item" data-target="po-detail">PO detail</button>
+        <button class="nav-item" data-target="deliveries">Deliveries</button>
+        <button class="nav-item" data-target="payments">Payments</button>
+        <button class="nav-item" data-target="reconciliation">Reconciliation</button>
+        <button class="nav-item" data-target="discrepancies">Exceptions</button>
+        <button class="nav-item" data-target="exception-detail">Exception detail</button>
+        <button class="nav-item" data-target="evidence">Evidence vault</button>
+        <button class="nav-item" data-target="reports">Reports &amp; audit</button>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-title">Organization</div>
+        <button class="nav-item" data-target="users">Users &amp; roles</button>
+        <button class="nav-item" data-target="settings">Settings</button>
+        <button class="nav-item" data-target="integrations">Integrations <span class="nav-tag">Conditional</span></button>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-title">Identity &amp; future</div>
+        <button class="nav-item" data-target="landing">Public landing <span class="nav-tag">TBD</span></button>
+        <button class="nav-item" data-target="register">Registration</button>
+        <button class="nav-item" data-target="login">Login</button>
+        <button class="nav-item" data-target="recovery">Recovery</button>
+        <button class="nav-item" data-target="onboarding">Onboarding</button>
+        <button class="nav-item" data-target="customers">Customers <span class="nav-tag">V1.5</span></button>
+        <button class="nav-item" data-target="admin">Admin console <span class="nav-tag">Staff</span></button>
+      </nav>
+    </aside>
+    <main class="content">
+      <div class="demo-note">Static design review only. Synthetic records; no API, authorization, OCR, calculations or consequential actions are active. V1.5, conditional, TBD and Staff-only pages are labeled.</div>
+
+      <section class="screen active" id="dashboard">
+        <div class="page-head">
+          <div><div class="eyebrow">Workspace / Overview</div><h1>Good morning, Alex</h1><p>Here is what needs attention across Northwind Trading.</p></div>
+          <div class="page-actions"><button>Export snapshot</button><button class="btn-primary">Upload document</button></div>
+        </div>
+        <div class="screen-grid four-col">
+          <div class="card metric-card"><div class="eyebrow">Documents to review</div><div class="metric">18</div><div class="metric-caption">6 received today</div></div>
+          <div class="card metric-card"><div class="eyebrow">Exceptions open</div><div class="metric">7</div><div class="metric-caption">2 blocking next step</div></div>
+          <div class="card metric-card"><div class="eyebrow">POs awaiting evidence</div><div class="metric">12</div><div class="metric-caption">Across 8 suppliers</div></div>
+          <div class="card metric-card"><div class="eyebrow">Processing queue</div><div class="metric">4</div><div class="metric-caption">Last update 2 minutes ago</div></div>
+        </div>
+        <div class="screen-grid two-col" style="margin-top:16px">
+          <section class="card">
+            <div class="card-heading"><h2>Needs your attention</h2><a href="#discrepancies">View all</a></div>
+            <div class="compact-list">
+              <div class="list-row"><div><strong>Invoice INV-2841</strong><div class="muted">Amount differs from purchase order</div></div><span class="status warn">Needs review</span></div>
+              <div class="list-row"><div><strong>Receipt GRN-0931</strong><div class="muted">Quantity evidence is incomplete</div></div><span class="status block">Blocked</span></div>
+              <div class="list-row"><div><strong>Document DOC-8117</strong><div class="muted">Supplier identity needs confirmation</div></div><span class="status info">Review</span></div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-heading"><h2>Recent activity</h2><a href="#reports">Audit trail</a></div>
+            <div class="compact-list">
+              <div class="list-row"><div><strong>Invoice attached to PO-2408</strong><div class="muted">Alex Morgan · Today, 10:42</div></div><span class="status neutral">Recorded</span></div>
+              <div class="list-row"><div><strong>Receipt evidence uploaded</strong><div class="muted">Sam Lee · Today, 09:18</div></div><span class="status neutral">Recorded</span></div>
+              <div class="list-row"><div><strong>Supplier details updated</strong><div class="muted">Alex Morgan · Yesterday</div></div><span class="status neutral">Recorded</span></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="screen" id="documents">
+        <div class="page-head"><div><div class="eyebrow">Workspace / Documents</div><h1>Documents</h1><p>Review source files and their processing state.</p></div><div class="page-actions"><button>Download selected</button><button class="btn-primary">Upload documents</button></div></div>
+        <div class="toolbar" style="margin-bottom:14px"><input aria-label="Search documents" placeholder="Search by file or reference"><select aria-label="Document type"><option>All document types</option><option>Supplier invoice</option><option>Purchase order</option></select><select aria-label="Processing status"><option>Any status</option><option>Needs review</option><option>Processing</option></select><button>More filters</button></div>
+        <div class="card"><table><thead><tr><th><input type="checkbox" aria-label="Select all"></th><th>Document</th><th>Supplier</th><th>Received</th><th>Status</th><th>Linked record</th><th></th></tr></thead><tbody>
+          <tr><td data-label="Select"><input type="checkbox" aria-label="Select INV-2841"></td><td data-label="Document"><a href="#doc-detail"><strong>invoice_2841.pdf</strong></a><div class="muted">Supplier invoice · 2 pages</div></td><td data-label="Supplier">Acme Office Supply</td><td data-label="Received">Today, 10:38</td><td data-label="Status"><span class="status warn">Needs review</span></td><td data-label="Linked record">PO-2408</td><td data-label="Actions"><button aria-label="More actions for invoice 2841">•••</button></td></tr>
+          <tr><td data-label="Select"><input type="checkbox" aria-label="Select DOC-8117"></td><td data-label="Document"><strong>delivery_note_771.pdf</strong><div class="muted">Delivery note · 1 page</div></td><td data-label="Supplier">Northstar Components</td><td data-label="Received">Today, 09:18</td><td data-label="Status"><span class="status info">Processing</span></td><td data-label="Linked record">PO-2399</td><td data-label="Actions"><button aria-label="More actions for delivery note">•••</button></td></tr>
+          <tr><td data-label="Select"><input type="checkbox" aria-label="Select DOC-8102"></td><td data-label="Document"><strong>statement_may.pdf</strong><div class="muted">Bank statement · 4 pages</div></td><td data-label="Supplier">First National Bank</td><td data-label="Received">Yesterday</td><td data-label="Status"><span class="status done">Ready</span></td><td data-label="Linked record">Not linked</td><td data-label="Actions"><button aria-label="More actions for bank statement">•••</button></td></tr>
+        </tbody></table><div class="page-foot"><span>Showing 1-3 of 128 documents</span><span>Rows per page: 25 &nbsp; ‹ &nbsp; 1 &nbsp; 2 &nbsp; 3 &nbsp; ›</span></div></div>
+      </section>
+
+      <section class="screen" id="doc-detail">
+        <div class="page-head"><div><div class="eyebrow">Documents / invoice_2841.pdf</div><h1>Supplier invoice <span class="screen-label">DOC-8119</span></h1><p>Source file and linked business records.</p></div><div class="page-actions"><button>Download source</button><button class="btn-primary">Review extracted data</button></div></div>
+        <div class="record-summary card"><div><div class="eyebrow">Supplier</div><strong>Acme Office Supply</strong></div><div><div class="eyebrow">Received</div><strong>Today, 10:38</strong></div><div><div class="eyebrow">Processing</div><span class="status warn">Needs review</span></div><div><div class="eyebrow">Linked PO</div><a href="#po-detail">PO-2408</a></div></div>
+        <div class="screen-grid two-col" style="margin-top:16px">
+          <div class="card"><div class="card-heading"><h2>Source document</h2><span class="muted">Page 1 of 2</span></div><div class="document-preview" style="min-height:390px"><div class="paper"><div class="eyebrow">Acme Office Supply</div><h3>INVOICE</h3><div class="paper-line short"></div><div class="paper-line medium"></div><div class="paper-line"></div><div class="paper-line medium"></div><hr class="divider"><div class="paper-line"></div><div class="paper-line"></div><div class="paper-line short"></div></div></div></div>
+          <div class="card"><div class="card-heading"><h2>Extracted summary</h2><span class="status warn">2 fields to review</span></div><div class="field-list"><div class="extract-field"><div class="eyebrow">Invoice number</div><div class="field-value">INV-2841 <span class="confidence">High confidence</span></div></div><div class="extract-field"><div class="eyebrow">Invoice date</div><div class="field-value">May 21, 2026 <span class="confidence">High confidence</span></div></div><div class="extract-field"><div class="eyebrow">Supplier</div><div class="field-value">Acme Office Supply <span class="confidence">Confirm match</span></div></div><div class="extract-field"><div class="eyebrow">Total</div><div class="field-value">USD 1,240.00 <span class="confidence">Compare source</span></div></div></div><div style="padding:0 16px 16px"><a href="#ocr-review">Open full field review →</a></div></div>
+        </div>
+      </section>
+
+      <section class="screen" id="ocr-review">
+        <div class="page-head"><div><div class="eyebrow">Documents / DOC-8119 / Field review</div><h1>Review extracted fields</h1><p>Compare each value with its source before saving.</p></div><div class="page-actions"><button>Save for later</button><button class="btn-primary">Save review</button></div></div>
+        <div class="callout warn" style="margin-bottom:14px"><strong>2 fields need attention.</strong> Review source evidence and confirm or correct each value. Original document is unchanged.</div>
+        <div class="document-layout">
+          <div class="card"><div class="card-heading"><h2>Source · Page 1 of 2</h2><div class="toolbar"><button aria-label="Zoom out">−</button><button>100%</button><button aria-label="Zoom in">+</button><button>Rotate</button></div></div><div class="document-preview"><div class="paper"><div class="eyebrow">Acme Office Supply</div><h3>INVOICE</h3><p>Invoice no. <strong>INV-2841</strong></p><p>Date: May 21, 2026</p><div class="paper-line medium"></div><div class="paper-line"></div><div class="paper-line short"></div><hr class="divider"><div class="paper-highlight" style="padding:8px"><strong>Total due: USD 1,240.00</strong></div></div></div></div>
+          <div class="card"><div class="card-heading"><h2>Extracted fields</h2><span class="muted">4 of 6 reviewed</span></div><div class="field-list">
+            <div class="extract-field"><div class="eyebrow">Invoice number</div><div class="field-value"><span>INV-2841</span><span class="status done">Confirmed</span></div><div class="confidence">Source: page 1 · top-right region</div></div>
+            <div class="extract-field"><div class="eyebrow">Supplier identity</div><div class="field-value"><span>Acme Office Supply</span><span class="status warn">Confirm match</span></div><button style="margin-top:8px">Choose supplier</button></div>
+            <div class="extract-field"><div class="eyebrow">Invoice total</div><div class="field-value"><span>USD 1,240.00</span><span class="status info">Source linked</span></div><div class="confidence">Source: page 1 · highlighted total</div></div>
+            <div class="field"><label for="review-reason">Review note</label><input id="review-reason" style="width:100%;min-height:40px;padding:8px;border:1px solid var(--border);border-radius:4px" placeholder="Optional context for this correction"></div>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="screen" id="suppliers">
+        <div class="page-head"><div><div class="eyebrow">Purchasing / Suppliers</div><h1>Suppliers</h1><p>Manage verified supplier records and aliases.</p></div><div class="page-actions"><button>Import list</button><button class="btn-primary">Add supplier</button></div></div>
+        <div class="toolbar" style="margin-bottom:14px"><input placeholder="Search suppliers" aria-label="Search suppliers"><select aria-label="Supplier status"><option>All suppliers</option><option>Active</option><option>Needs review</option></select><button>Filters</button></div>
+        <div class="card"><table><thead><tr><th>Supplier</th><th>Tax / registration ID</th><th>Open POs</th><th>Recent documents</th><th>Identity status</th><th></th></tr></thead><tbody>
+          <tr><td data-label="Supplier"><a href="#supplier-detail"><strong>Acme Office Supply</strong></a><div class="muted">3 known aliases</div></td><td data-label="Registration ID">•••• 4821</td><td data-label="Open POs">4</td><td data-label="Recent documents">8</td><td data-label="Status"><span class="status done">Verified</span></td><td data-label="Actions"><button aria-label="Supplier actions">•••</button></td></tr>
+          <tr><td data-label="Supplier"><strong>Northstar Components</strong><div class="muted">1 known alias</div></td><td data-label="Registration ID">Not provided</td><td data-label="Open POs">2</td><td data-label="Recent documents">5</td><td data-label="Status"><span class="status warn">Review identity</span></td><td data-label="Actions"><button aria-label="Supplier actions">•••</button></td></tr>
+          <tr><td data-label="Supplier"><strong>Harbor Packaging Co.</strong></td><td data-label="Registration ID">•••• 1904</td><td data-label="Open POs">1</td><td data-label="Recent documents">2</td><td data-label="Status"><span class="status done">Verified</span></td><td data-label="Actions"><button aria-label="Supplier actions">•••</button></td></tr>
+        </tbody></table><div class="page-foot"><span>Showing 3 of 46 suppliers</span><span>‹ &nbsp; 1 &nbsp; 2 &nbsp; 3 &nbsp; ›</span></div></div>
+      </section>
+
+      <section class="screen" id="supplier-detail">
+        <div class="page-head"><div><div class="eyebrow">Suppliers / Acme Office Supply</div><h1>Acme Office Supply <span class="status done">Verified</span></h1><p>Supplier identity, linked records and evidence history.</p></div><div class="page-actions"><button>Edit details</button><button>Review aliases</button></div></div>
+        <div class="screen-grid two-col"><div class="card"><div class="card-heading"><h2>Supplier details</h2></div><div class="record-summary" style="grid-template-columns:1fr 1fr"><div><div class="eyebrow">Legal name</div><strong>Acme Office Supply LLC</strong></div><div><div class="eyebrow">Registration ID</div><strong>•••• 4821</strong></div><div><div class="eyebrow">Aliases</div><strong>3 recorded</strong></div><div><div class="eyebrow">Identity evidence</div><a href="#evidence">View 2 sources</a></div></div></div><div class="card"><div class="card-heading"><h2>Identity history</h2></div><div class="compact-list"><div class="list-row"><div><strong>Identity confirmed</strong><div class="muted">Alex Morgan · May 20</div></div><span class="status done">Recorded</span></div><div class="list-row"><div><strong>Alias added from invoice</strong><div class="muted">Source DOC-8101</div></div><span class="status neutral">Evidence</span></div></div></div></div>
+        <section class="card" style="margin-top:16px"><div class="card-heading"><h2>Recent purchase orders</h2><a href="#purchase-orders">View all</a></div><table><thead><tr><th>PO</th><th>Created</th><th>Items</th><th>Receipt state</th><th>Invoice state</th></tr></thead><tbody><tr><td>PO-2408</td><td>May 18</td><td>6 lines</td><td><span class="status info">Partial evidence</span></td><td><span class="status warn">Review</span></td></tr><tr><td>PO-2394</td><td>May 10</td><td>3 lines</td><td><span class="status done">Receipt recorded</span></td><td><span class="status neutral">Awaiting invoice</span></td></tr></tbody></table></section>
+      </section>
+
+      <section class="screen" id="purchase-orders">
+        <div class="page-head"><div><div class="eyebrow">Purchasing / Purchase orders</div><h1>Purchase orders</h1><p>Track order records and associated evidence.</p></div><div class="page-actions"><button>Import purchase orders</button><button class="btn-primary">Create purchase order</button></div></div>
+        <div class="toolbar" style="margin-bottom:14px"><input placeholder="Search PO or supplier" aria-label="Search purchase orders"><select aria-label="Order status"><option>All states</option><option>Open</option><option>Closed</option></select><select aria-label="Evidence status"><option>Any evidence state</option><option>Needs evidence</option></select><button>Filters</button></div>
+        <div class="card"><table><thead><tr><th>PO number</th><th>Supplier</th><th>Created</th><th>Expected by</th><th>Lines</th><th>Delivery evidence</th><th>Invoice evidence</th></tr></thead><tbody>
+          <tr><td data-label="PO"><a href="#po-detail"><strong>PO-2408</strong></a></td><td data-label="Supplier">Acme Office Supply</td><td data-label="Created">May 18, 2026</td><td data-label="Expected">May 26, 2026</td><td data-label="Lines">6</td><td data-label="Delivery"><span class="status info">Partial</span></td><td data-label="Invoice"><span class="status warn">Review</span></td></tr>
+          <tr><td data-label="PO"><strong>PO-2407</strong></td><td data-label="Supplier">Harbor Packaging Co.</td><td data-label="Created">May 17, 2026</td><td data-label="Expected">May 24, 2026</td><td data-label="Lines">3</td><td data-label="Delivery"><span class="status neutral">Awaiting</span></td><td data-label="Invoice"><span class="status neutral">Awaiting</span></td></tr>
+          <tr><td data-label="PO"><strong>PO-2399</strong></td><td data-label="Supplier">Northstar Components</td><td data-label="Created">May 14, 2026</td><td data-label="Expected">May 22, 2026</td><td data-label="Lines">4</td><td data-label="Delivery"><span class="status warn">Needs review</span></td><td data-label="Invoice"><span class="status info">Received</span></td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section class="screen" id="po-detail">
+        <div class="page-head"><div><div class="eyebrow">Purchase orders / PO-2408</div><h1>PO-2408 <span class="status info">Open</span></h1><p>Order quantities, source records and related evidence.</p></div><div class="page-actions"><button>Download</button><button class="btn-primary">Add evidence</button></div></div>
+        <div class="record-summary card"><div><div class="eyebrow">Supplier</div><strong>Acme Office Supply</strong></div><div><div class="eyebrow">Created</div><strong>May 18, 2026</strong></div><div><div class="eyebrow">Requested delivery</div><strong>May 26, 2026</strong></div><div><div class="eyebrow">Source</div><a href="#evidence">PO source PDF</a></div></div>
+        <section class="card" style="margin-top:16px"><div class="card-heading"><h2>Order lines</h2><span class="muted">Quantities shown with units</span></div><table><thead><tr><th>Item</th><th>Description</th><th class="numeric">Ordered</th><th class="numeric">Received</th><th>Evidence</th></tr></thead><tbody><tr><td>SKU-1042</td><td>Archive boxes, standard</td><td class="numeric">40 boxes</td><td class="numeric">32 boxes</td><td><span class="status warn">8 pending</span></td></tr><tr><td>SKU-2290</td><td>Label rolls, white</td><td class="numeric">12 rolls</td><td class="numeric">12 rolls</td><td><span class="status done">Quantity evidenced</span></td></tr><tr><td>SKU-4418</td><td>Shipping cartons, medium</td><td class="numeric">25 cartons</td><td class="numeric">Not recorded</td><td><span class="status neutral">Awaiting receipt</span></td></tr></tbody></table></section>
+        <div class="screen-grid two-col" style="margin-top:16px"><div class="card card-pad"><h2>Related records</h2><p><a href="#doc-detail">Invoice INV-2841</a> · Needs review</p><p><a href="#deliveries">Receipt GRN-0931</a> · Evidence incomplete</p></div><div class="callout">A purchase order records requested items. It does not by itself prove delivery, invoice approval or payment.</div></div>
+      </section>
+
+      <section class="screen" id="deliveries">
+        <div class="page-head"><div><div class="eyebrow">Purchasing / Deliveries</div><h1>Delivery evidence</h1><p>Review receiver records and quantity evidence.</p></div><div class="page-actions"><button class="btn-primary">Record receipt</button></div></div>
+        <div class="callout" style="margin-bottom:14px"><strong>Receiver view:</strong> this screen and its underlying data must not expose prices, invoice totals or bank balances.</div>
+        <div class="toolbar" style="margin-bottom:14px"><input placeholder="Search PO, receipt or supplier" aria-label="Search delivery evidence"><select aria-label="Receipt state"><option>All receipt states</option><option>Needs review</option></select><button>Filters</button></div>
+        <div class="card"><table><thead><tr><th>Receipt</th><th>Purchase order</th><th>Supplier</th><th>Received</th><th>Quantity evidence</th><th>Recorded by</th><th></th></tr></thead><tbody><tr><td data-label="Receipt"><strong>GRN-0931</strong></td><td data-label="PO">PO-2408</td><td data-label="Supplier">Acme Office Supply</td><td data-label="Received">May 21, 2026</td><td data-label="Evidence"><span class="status warn">Partial evidence</span></td><td data-label="Recorded by">Sam Lee</td><td data-label="Action"><button>Review</button></td></tr><tr><td data-label="Receipt"><strong>GRN-0924</strong></td><td data-label="PO">PO-2399</td><td data-label="Supplier">Northstar Components</td><td data-label="Received">May 20, 2026</td><td data-label="Evidence"><span class="status info">Needs confirmation</span></td><td data-label="Recorded by">Jordan Kim</td><td data-label="Action"><button>Review</button></td></tr></tbody></table></div>
+      </section>
+
+      <section class="screen" id="payments">
+        <div class="page-head"><div><div class="eyebrow">Finance / Payments</div><h1>Payment evidence</h1><p>Review imported transactions and recorded payment references.</p></div><div class="page-actions"><button>Download import template</button><button class="btn-primary">Import transactions</button></div></div>
+        <div class="callout warn" style="margin-bottom:14px">InvoiceTruth records evidence; it does not initiate or execute a payment.</div>
+        <div class="screen-grid three-col" style="margin-bottom:16px"><div class="card metric-card"><div class="eyebrow">Unreviewed transactions</div><div class="metric">9</div></div><div class="card metric-card"><div class="eyebrow">References recorded</div><div class="metric">24</div></div><div class="card metric-card"><div class="eyebrow">Import state</div><div><span class="status done">No active import</span></div></div></div>
+        <div class="card"><div class="card-heading"><h2>Recent transaction evidence</h2><div class="toolbar"><input placeholder="Search reference" aria-label="Search transaction reference"><button>Filters</button></div></div><table><thead><tr><th>Date</th><th>Reference</th><th>Counterparty</th><th class="numeric">Amount</th><th>Source</th><th>Allocation state</th></tr></thead><tbody><tr><td data-label="Date">May 21</td><td data-label="Reference">TXN-•••-0481</td><td data-label="Counterparty">Acme Office Supply</td><td data-label="Amount" class="numeric">USD 1,240.00</td><td data-label="Source">Statement import</td><td data-label="State"><span class="status warn">Unmatched</span></td></tr><tr><td data-label="Date">May 20</td><td data-label="Reference">TXN-•••-0477</td><td data-label="Counterparty">Harbor Packaging Co.</td><td data-label="Amount" class="numeric">USD 860.00</td><td data-label="Source">Manual reference</td><td data-label="State"><span class="status info">Evidence recorded</span></td></tr></tbody></table></div>
+      </section>
+
+      <section class="screen" id="reconciliation">
+        <div class="page-head"><div><div class="eyebrow">Finance / Reconciliation</div><h1>Reconciliation workspace</h1><p>Compare source records and review suggested candidates.</p></div><div class="page-actions"><button>Import transactions</button><button>Refresh candidates</button></div></div>
+        <div class="screen-grid two-col">
+          <section class="card"><div class="card-heading"><h2>Unreviewed candidates</h2><span class="status warn">9 to review</span></div><div class="compact-list"><div class="list-row"><div><strong>USD 1,240.00</strong><div class="muted">Acme Office Supply · May 21 · TXN-•••-0481</div></div><span class="status info">Possible match</span></div><div class="list-row"><div><strong>USD 860.00</strong><div class="muted">Harbor Packaging · May 20 · TXN-•••-0477</div></div><span class="status warn">Amount differs</span></div><div class="list-row"><div><strong>USD 412.50</strong><div class="muted">Unknown counterparty · May 19</div></div><span class="status neutral">No candidate</span></div></div></section>
+          <section class="card"><div class="card-heading"><h2>Selected comparison</h2><span class="status warn">Not reconciled</span></div><div class="card-pad"><div class="evidence-item"><div class="eyebrow">Bank transaction</div><strong>USD 1,240.00</strong><div class="muted">May 21 · Acme Office Supply · masked reference</div></div><div class="evidence-item"><div class="eyebrow">Candidate invoice</div><strong>INV-2841 · USD 1,240.00</strong><div class="muted">Source DOC-8119 · approval state: needs review</div></div><div class="callout warn" style="margin:12px 0">A candidate is not a verified reconciliation. Invoice approval and payment settlement are separate states.</div><div class="page-actions"><button>Not a match</button><button class="btn-primary">Review evidence</button></div></div></section>
+        </div>
+      </section>
+
+      <section class="screen" id="discrepancies">
+        <div class="page-head"><div><div class="eyebrow">Workspace / Exceptions</div><h1>Exceptions</h1><p>Investigate differences and missing evidence before the next action.</p></div><div class="page-actions"><button>Export list</button></div></div>
+        <div class="toolbar" style="margin-bottom:14px"><input placeholder="Search exception or record" aria-label="Search exceptions"><select aria-label="Severity"><option>All priorities</option><option>Blocking</option><option>Review</option></select><select aria-label="Assignee"><option>Any owner</option><option>Assigned to me</option></select></div>
+        <div class="card"><table><thead><tr><th>Exception</th><th>Related record</th><th>Reason</th><th>Priority</th><th>Owner</th><th>Updated</th><th></th></tr></thead><tbody><tr><td data-label="Exception"><a href="#exception-detail"><strong>EX-1182</strong></a></td><td data-label="Record">INV-2841</td><td data-label="Reason">Invoice amount differs from PO</td><td data-label="Priority"><span class="status warn">Review</span></td><td data-label="Owner">Alex Morgan</td><td data-label="Updated">Today, 10:45</td><td data-label="Action"><button>Open</button></td></tr><tr><td data-label="Exception"><strong>EX-1179</strong></td><td data-label="Record">GRN-0931</td><td data-label="Reason">Receipt quantity evidence incomplete</td><td data-label="Priority"><span class="status block">Blocking</span></td><td data-label="Owner">Unassigned</td><td data-label="Updated">Today, 09:20</td><td data-label="Action"><button>Assign</button></td></tr></tbody></table></div>
+      </section>
+
+      <section class="screen" id="exception-detail">
+        <div class="page-head"><div><div class="eyebrow">Exceptions / EX-1182</div><h1>Invoice amount differs from PO <span class="status warn">Needs review</span></h1><p>Investigate source evidence and record a reasoned outcome.</p></div><div class="page-actions"><button>Assign</button><button class="btn-primary">Add investigation note</button></div></div>
+        <div class="screen-grid two-col"><div class="card"><div class="card-heading"><h2>Compared records</h2></div><div class="card-pad"><div class="evidence-item"><div class="eyebrow">Invoice source</div><strong>INV-2841 · USD 1,240.00</strong><div class="muted">DOC-8119 · extracted value; source review pending</div></div><div class="evidence-item"><div class="eyebrow">Purchase order</div><strong>PO-2408 · source amount USD 1,200.00</strong><div class="muted">PO record · currency USD</div></div><div class="callout warn">Difference: USD 40.00. This comparison does not imply approval, delivery or payment.</div></div></div><div class="card"><div class="card-heading"><h2>Evidence and history</h2><a href="#evidence">Open evidence vault</a></div><div class="card-pad"><div class="timeline"><div class="timeline-item"><strong>Exception created</strong><div class="muted">Today, 10:45 · system comparison</div></div><div class="timeline-item"><strong>Invoice uploaded</strong><div class="muted">Today, 10:38 · DOC-8119</div></div><div class="timeline-item"><strong>PO imported</strong><div class="muted">May 18 · PO-2408</div></div></div></div></div></div>
+        <div class="card card-pad" style="margin-top:16px"><h2>Next decision</h2><p class="muted">Review the source total, confirm the record links, then document the reason for any disposition.</p><div class="page-actions"><button>Request more evidence</button><button>Keep open</button><button class="btn-primary">Submit for approval</button></div></div>
+      </section>
+
+      <section class="screen" id="evidence">
+        <div class="page-head"><div><div class="eyebrow">Workspace / Reports &amp; audit / Evidence</div><h1>Evidence vault</h1><p>Browse immutable source references and record history within this organization.</p></div><div class="page-actions"><button>Export evidence index</button></div></div>
+        <div class="toolbar" style="margin-bottom:14px"><input placeholder="Search evidence or record ID" aria-label="Search evidence"><select aria-label="Evidence type"><option>All evidence types</option><option>Source documents</option><option>Audit events</option></select><select aria-label="Date range"><option>Last 30 days</option><option>Custom range</option></select><button>Filters</button></div>
+        <div class="screen-grid two-col"><div class="card"><div class="card-heading"><h2>Evidence items</h2><span class="muted">128 results</span></div><div class="compact-list"><div class="list-row"><div><strong>DOC-8119 · invoice_2841.pdf</strong><div class="muted">Source document · linked to INV-2841 and PO-2408</div></div><span class="status neutral">Original</span></div><div class="list-row"><div><strong>EVT-38104 · Field review started</strong><div class="muted">Alex Morgan · Today, 10:42</div></div><span class="status neutral">Audit event</span></div><div class="list-row"><div><strong>DOC-8092 · purchase_order_2408.pdf</strong><div class="muted">Source document · linked to PO-2408</div></div><span class="status neutral">Original</span></div></div></div><div class="card"><div class="card-heading"><h2>Selected evidence</h2><span class="status info">Read-only</span></div><div class="card-pad"><div class="eyebrow">Record chain</div><p>DOC-8119 → INV-2841 → PO-2408 → EX-1182</p><hr class="divider"><div class="eyebrow">Integrity details</div><p class="muted">Received May 21, 2026 · Original retained · Version 1</p><button>View source</button></div></div></div>
+      </section>
+
+      <section class="screen" id="reports">
+        <div class="page-head"><div><div class="eyebrow">Workspace / Reports &amp; audit</div><h1>Reports &amp; audit</h1><p>Review operational activity or generate a scoped export.</p></div><div class="page-actions"><button class="btn-primary">Create report</button></div></div>
+        <div class="screen-grid three-col" style="margin-bottom:16px"><div class="card card-pad"><div class="eyebrow">Document processing</div><h3>Processing summary</h3><p class="muted">Volume and review outcomes by period.</p><a href="#reports">Configure report →</a></div><div class="card card-pad"><div class="eyebrow">Evidence</div><h3>Evidence activity</h3><p class="muted">Source and audit event index.</p><a href="#evidence">Open evidence vault →</a></div><div class="card card-pad"><div class="eyebrow">Reconciliation</div><h3>Exception summary</h3><p class="muted">Open and resolved exceptions by reason.</p><a href="#discrepancies">Review exceptions →</a></div></div>
+        <div class="screen-grid two-col"><div class="card"><div class="card-heading"><h2>Review activity · this month</h2><span class="muted">Illustrative data</span></div><div class="card-pad"><div class="bar-row"><span>Documents reviewed</span><div class="bar-track"><div class="bar-fill" style="width:76%"></div></div><strong>76</strong></div><div class="bar-row"><span>Exceptions resolved</span><div class="bar-track"><div class="bar-fill" style="width:52%"></div></div><strong>52</strong></div><div class="bar-row"><span>Evidence added</span><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><strong>88</strong></div><p class="muted">A table-equivalent export is available; visual bars are not the sole data representation.</p></div></div><div class="card"><div class="card-heading"><h2>Recent audit events</h2><a href="#evidence">View all</a></div><div class="compact-list"><div class="list-row"><div><strong>Supplier identity confirmed</strong><div class="muted">Alex Morgan · Today</div></div><span class="status neutral">Audit</span></div><div class="list-row"><div><strong>Receipt evidence uploaded</strong><div class="muted">Sam Lee · Today</div></div><span class="status neutral">Audit</span></div></div></div></div>
+      </section>
+
+      <section class="screen" id="users">
+        <div class="page-head"><div><div class="eyebrow">Organization / Users &amp; roles</div><h1>Team access</h1><p>Manage organization membership and role grants.</p></div><div class="page-actions"><button class="btn-primary">Invite member</button></div></div>
+        <div class="callout" style="margin-bottom:14px">Roles control permitted actions; hiding a page does not enforce authorization. Access changes are audited.</div>
+        <div class="toolbar" style="margin-bottom:14px"><input placeholder="Search name or email" aria-label="Search members"><select aria-label="Member status"><option>All members</option><option>Active</option><option>Invited</option></select></div>
+        <div class="card"><table><thead><tr><th>Member</th><th>Organization role</th><th>Scope</th><th>Last active</th><th>Status</th><th></th></tr></thead><tbody><tr><td data-label="Member"><strong>Alex Morgan</strong><div class="muted">alex@example.test</div></td><td data-label="Role">Owner</td><td data-label="Scope">Organization</td><td data-label="Last active">Today</td><td data-label="Status"><span class="status done">Active</span></td><td data-label="Action"><button>Manage</button></td></tr><tr><td data-label="Member"><strong>Sam Lee</strong><div class="muted">sam@example.test</div></td><td data-label="Role">Receiver</td><td data-label="Scope">Delivery evidence</td><td data-label="Last active">Yesterday</td><td data-label="Status"><span class="status done">Active</span></td><td data-label="Action"><button>Manage</button></td></tr><tr><td data-label="Member"><strong>Pat Taylor</strong><div class="muted">pat@example.test</div></td><td data-label="Role">Auditor</td><td data-label="Scope">Read-only · expires Jun 30</td><td data-label="Last active">May 18</td><td data-label="Status"><span class="status info">Time-bound</span></td><td data-label="Action"><button>Manage</button></td></tr></tbody></table></div>
+      </section>
+
+      <section class="screen" id="settings">
+        <div class="page-head"><div><div class="eyebrow">Organization / Settings</div><h1>Organization settings</h1><p>Manage organization profile, security and retention preferences.</p></div><div class="page-actions"><button class="btn-primary">Save changes</button></div></div>
+        <div class="screen-grid two-col"><div class="card card-pad"><h2>Organization profile</h2><div class="field" style="margin:14px 0"><label for="org-name">Organization name</label><input id="org-name" value="Northwind Trading"></div><div class="field" style="margin:14px 0"><label for="org-country">Operating country</label><select id="org-country"><option>India</option></select></div><div class="field" style="margin:14px 0"><label for="org-timezone">Time zone</label><select id="org-timezone"><option>Asia/Kolkata (UTC+05:30)</option></select></div></div><div class="card card-pad"><h2>Security and retention</h2><div class="switch-line"><div><strong>Require multi-factor authentication</strong><div class="muted">Applies to organization members</div></div><input type="checkbox" aria-label="Require multi-factor authentication"></div><div class="switch-line"><div><strong>Auditor access expiry</strong><div class="muted">Set a maximum review period</div></div><select aria-label="Auditor expiry"><option>30 days</option></select></div><div class="switch-line"><div><strong>Document retention</strong><div class="muted">See retention policy before changing</div></div><a href="#settings">Review policy</a></div></div></div>
+      </section>
+
+      <section class="screen" id="integrations">
+        <div class="page-head"><div><div class="eyebrow">Organization / Integrations</div><h1>Integrations <span class="screen-label">Conditional</span></h1><p>Connect an approved provider through its authorized access flow.</p></div></div>
+        <div class="callout warn" style="margin-bottom:16px">Only providers with verified product scope, terms, permissions and credential handling may be enabled. Manual CSV/OFX fallback remains available.</div>
+        <div class="screen-grid three-col"><div class="card card-pad"><div class="eyebrow">Accounting</div><h2>Accounting provider</h2><p class="muted">Connection availability depends on approved provider scope.</p><button disabled>Not configured</button></div><div class="card card-pad"><div class="eyebrow">Bank data</div><h2>Statement import</h2><p class="muted">Use authorized provider access or import a statement.</p><button>Import statement</button></div><div class="card card-pad"><div class="eyebrow">Document storage</div><h2>Cloud storage</h2><p class="muted">Provider connection is not active in this proposal.</p><button disabled>Unavailable</button></div></div>
+      </section>
+
+      <section class="screen" id="landing" data-kind="public">
+        <div class="page-head"><div><div class="eyebrow">Public / Marketing <span class="screen-label">TBD</span></div><h1>Keep financial evidence connected.</h1><p>InvoiceTruth helps teams review documents, purchase records and payment evidence with a clear audit trail.</p></div><div class="page-actions"><button>Sign in</button><button class="btn-primary">Request access</button></div></div>
+        <div class="screen-grid two-col"><div class="card card-pad"><div class="eyebrow">Document to decision</div><h2>See the source behind each record.</h2><p>Review extracted values alongside source evidence, investigate differences and record a clear next step.</p><button class="btn-primary">Explore the workspace</button></div><div class="card card-pad"><h2>Built for careful review</h2><div class="list-row"><span>Documents and purchase records</span><span class="status info">Connected</span></div><div class="list-row"><span>Delivery evidence</span><span class="status info">Traceable</span></div><div class="list-row"><span>Payments</span><span class="status neutral">Evidence only</span></div></div></div>
+        <p class="muted" style="margin-top:16px">Illustrative copy only. Public claims, pricing, legal content and availability require product and legal approval.</p>
+      </section>
+
+      <section class="screen" id="register" data-kind="auth">
+        <div class="auth-stage"><div class="auth-card"><div class="brand"><span class="brand-mark">I</span><span>InvoiceTruth</span></div><h1>Create your account</h1><p class="muted">Start a secure workspace for your business.</p><div class="field"><label for="reg-name">Full name</label><input id="reg-name" placeholder="Your name"></div><div class="field"><label for="reg-email">Work email</label><input id="reg-email" type="email" placeholder="name@company.com"></div><div class="field"><label for="reg-password">Password</label><input id="reg-password" type="password" placeholder="At least 12 characters"></div><button class="btn-primary">Create account</button><div class="auth-divider">or</div><button style="width:100%">Continue with an approved identity provider</button><p class="muted" style="margin:18px 0 0;text-align:center">Already have an account? <a href="#login">Sign in</a></p><small>By continuing, you agree to the approved Terms and Privacy Notice.</small></div></div>
+      </section>
+
+      <section class="screen" id="login" data-kind="auth">
+        <div class="auth-stage"><div class="auth-card"><div class="brand"><span class="brand-mark">I</span><span>InvoiceTruth</span></div><h1>Welcome back</h1><p class="muted">Sign in to your organization workspace.</p><div class="field"><label for="login-email">Work email</label><input id="login-email" type="email" placeholder="name@company.com"></div><div class="field"><label for="login-password">Password</label><input id="login-password" type="password" placeholder="Enter your password"></div><div style="text-align:right;margin:0 0 16px"><a href="#recovery">Forgot password?</a></div><button class="btn-primary">Sign in</button><div class="callout" style="margin-top:16px;font-size:12px">If account or organization details cannot be confirmed, the response remains generic.</div><p class="muted" style="margin:18px 0 0;text-align:center">New to InvoiceTruth? <a href="#register">Create an account</a></p></div></div>
+      </section>
+
+      <section class="screen" id="recovery" data-kind="auth">
+        <div class="auth-stage"><div class="auth-card"><div class="brand"><span class="brand-mark">I</span><span>InvoiceTruth</span></div><h1>Reset your password</h1><p class="muted">Enter the email used for your account. If it can be matched, we will send recovery instructions.</p><div class="field"><label for="recovery-email">Work email</label><input id="recovery-email" type="email" placeholder="name@company.com"></div><button class="btn-primary">Send recovery instructions</button><p class="muted" style="margin:18px 0 0"><a href="#login">Back to sign in</a></p></div></div>
+      </section>
+
+      <section class="screen" id="onboarding" data-kind="auth">
+        <div class="page-head"><div><div class="eyebrow">First-time setup</div><h1>Set up your organization</h1><p>These details establish your workspace. You can review settings later.</p></div></div>
+        <div class="auth-stage"><div class="auth-card" style="width:min(100%,620px)"><div class="stepper"><div class="step current">1 · Organization</div><div class="step">2 · Preferences</div><div class="step">3 · Invite team</div></div><h2>Organization details</h2><div class="field"><label for="business-name">Business name</label><input id="business-name" placeholder="Registered or trading name"></div><div class="screen-grid two-col"><div class="field"><label for="business-country">Country</label><select id="business-country"><option>Select country</option><option>India</option></select></div><div class="field"><label for="business-currency">Primary currency</label><select id="business-currency"><option>Select currency</option><option>INR - Indian rupee</option></select></div></div><div class="field" style="margin:16px 0"><label for="business-industry">Business type</label><select id="business-industry"><option>Select business type</option><option>Trading</option></select></div><div class="page-actions" style="justify-content:space-between"><button>Save and exit</button><button class="btn-primary">Continue</button></div></div></div>
+      </section>
+
+      <section class="screen" id="customers">
+        <div class="staff-banner"><strong>Future scope:</strong> customer management is marked V1.5 in the product scope; this screen is a design reference, not an enabled V1 module.</div>
+        <div class="page-head"><div><div class="eyebrow">Future / Customers</div><h1>Customers <span class="screen-label">V1.5</span></h1><p>Illustrative customer records layout for future receivables workflows.</p></div><div class="page-actions"><button disabled>Add customer</button></div></div>
+        <div class="card"><table><thead><tr><th>Customer</th><th>External reference</th><th>Documents</th><th>Status</th></tr></thead><tbody><tr><td>Example customer</td><td>Not provided</td><td>0</td><td><span class="status neutral">Future</span></td></tr></tbody></table></div>
+      </section>
+
+      <section class="screen" id="admin">
+        <div class="staff-banner"><strong>Separate staff console · Staff-only.</strong> Not part of customer organization navigation. Support access is time-bound, approved and audited.</div>
+        <div class="page-head"><div><div class="eyebrow">Staff console / Operations</div><h1>Platform administration</h1><p>Operational health and scoped support requests. Tenant financial records are not shown by default.</p></div></div>
+        <div class="screen-grid three-col"><div class="card metric-card"><div class="eyebrow">Service health</div><div class="metric">Operational</div><span class="status done">Healthy</span></div><div class="card metric-card"><div class="eyebrow">Queued jobs</div><div class="metric">24</div><span class="status info">Within threshold</span></div><div class="card metric-card"><div class="eyebrow">Support access</div><div class="metric">0 active</div><span class="status neutral">No grants</span></div></div>
+        <div class="screen-grid two-col" style="margin-top:16px"><div class="card card-pad"><h2>Request scoped support access</h2><p class="muted">Requires ticket, reason, approver, minimum scope and automatic expiry.</p><div class="field"><label for="support-reason">Support ticket and reason</label><input id="support-reason" placeholder="Ticket ID and purpose"></div><button disabled>Submit for approval</button></div><div class="card"><div class="card-heading"><h2>Operational signals</h2></div><div class="compact-list"><div class="list-row"><span>Document processing queue</span><span class="status done">Healthy</span></div><div class="list-row"><span>Database availability</span><span class="status done">Healthy</span></div><div class="list-row"><span>Integration availability</span><span class="status neutral">Not connected</span></div></div></div></div>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var screens = Array.prototype.slice.call(document.querySelectorAll(".screen"));
+      var navItems = Array.prototype.slice.call(document.querySelectorAll(".nav-item[data-target]"));
+      function showScreen(id) {
+        var target = document.getElementById(id);
+        if (!target) return;
+        screens.forEach(function (screen) { screen.classList.toggle("active", screen.id === id); });
+        navItems.forEach(function (item) { item.classList.toggle("active", item.getAttribute("data-target") === id); });
+        var layout = document.querySelector(".layout");
+        var kind = target.getAttribute("data-kind");
+        layout.classList.toggle("auth-mode", kind === "auth");
+        layout.classList.toggle("public-mode", kind === "public");
+        layout.classList.toggle("staff-mode", id === "admin");
+        document.body.classList.toggle("auth-context", kind === "auth");
+        document.body.classList.toggle("public-context", kind === "public");
+        document.body.classList.toggle("staff-context", id === "admin");
+        document.title = "InvoiceTruth | " + id.replace(/-/g, " ");
+        window.location.hash = id;
+        window.scrollTo(0, 0);
+      }
+      navItems.forEach(function (item) {
+        item.addEventListener("click", function () { showScreen(item.getAttribute("data-target")); });
+      });
+      document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          var id = link.getAttribute("href").slice(1);
+          if (document.getElementById(id)) {
+            event.preventDefault();
+            showScreen(id);
+          }
+        });
+        window.addEventListener("hashchange", function () {
+          var id = window.location.hash.slice(1);
+          if (document.getElementById(id)) showScreen(id);
+        });
+      });
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var root = document.documentElement;
+        root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+      var initial = window.location.hash.slice(1);
+      if (initial && document.getElementById(initial)) showScreen(initial);
+    }());
+  </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "name": "InvoiceTruth Spacing and Layout System",
+    "version": "1.0.0-proposed",
+    "status": "proposed",
+    "description": "Reusable layout roles and density settings using the spacing token collection."
+  },
+  "source": "tokens/spacing-tokens.json",
+  "baseScale": {
+    "unit": "4px",
+    "values": {
+      "1": "{spacing.primitive.spacing.1}",
+      "2": "{spacing.primitive.spacing.2}",
+      "3": "{spacing.primitive.spacing.3}",
+      "4": "{spacing.primitive.spacing.4}",
+      "5": "{spacing.primitive.spacing.5}",
+      "6": "{spacing.primitive.spacing.6}",
+      "8": "{spacing.primitive.spacing.8}",
+      "10": "{spacing.primitive.spacing.10}",
+      "12": "{spacing.primitive.spacing.12}"
+    }
+  },
+  "shell": {
+    "headerHeight": {
+      "desktop": "{spacing.primitive.layout.header-height}",
+      "tablet": "{spacing.primitive.layout.header-height}",
+      "narrow": "{spacing.primitive.layout.header-height-mobile}"
+    },
+    "sidebarWidth": {
+      "expanded": "{spacing.primitive.layout.sidebar-width}",
+      "collapsed": "{spacing.primitive.layout.sidebar-width-collapsed}",
+      "narrow": "off-canvas"
+    },
+    "pageGutter": {
+      "desktop": "{spacing.primitive.layout.page-gutter}",
+      "tablet": "{spacing.primitive.layout.page-gutter-tablet}",
+      "narrow": "{spacing.primitive.layout.page-gutter-narrow}"
+    },
+    "contentMaxWidth": "{spacing.primitive.layout.content-max-width}",
+    "panelMinWidth": "{spacing.primitive.layout.panel-min-width}"
+  },
+  "grid": {
+    "wideDesktop": {
+      "minViewport": "{spacing.primitive.breakpoint.wide}",
+      "columns": 12,
+      "gutter": "{spacing.primitive.spacing.6}"
+    },
+    "desktop": {
+      "minViewport": "{spacing.primitive.breakpoint.desktop}",
+      "columns": 12,
+      "gutter": "{spacing.primitive.spacing.6}"
+    },
+    "tablet": {
+      "minViewport": "{spacing.primitive.breakpoint.tablet}",
+      "columns": 8,
+      "gutter": "{spacing.primitive.spacing.5}"
+    },
+    "compactViewport": {
+      "range": "481-767px",
+      "columns": 8,
+      "gutter": "{spacing.primitive.layout.page-gutter-narrow}",
+      "note": "The narrow shell uses a drawer; stack content when eight columns would be cramped."
+    },
+    "narrow": {
+      "maxViewport": "{spacing.primitive.breakpoint.narrow}",
+      "columns": 4,
+      "gutter": "{spacing.primitive.spacing.4}"
+    }
+  },
+  "density": {
+    "compact": {
+      "cardPadding": "{spacing.primitive.spacing.3}",
+      "sectionGap": "{spacing.primitive.spacing.4}",
+      "tableRowHeight": "{component.table.row-height-compact}",
+      "tableCellPaddingInline": "{spacing.primitive.spacing.3}",
+      "tableCellPaddingBlock": "{spacing.primitive.spacing.1}",
+      "formGroupGap": "{spacing.primitive.spacing.3}",
+      "controlPaddingInline": "{spacing.primitive.spacing.3}"
+    },
+    "comfortable": {
+      "default": true,
+      "cardPadding": "{spacing.primitive.spacing.4}",
+      "sectionGap": "{spacing.semantic.spacing.section-gap}",
+      "tableRowHeight": "{component.table.row-height-default}",
+      "tableCellPaddingInline": "{spacing.primitive.spacing.3}",
+      "tableCellPaddingBlock": "{spacing.primitive.spacing.2}",
+      "formGroupGap": "{spacing.primitive.spacing.4}",
+      "controlPaddingInline": "{spacing.primitive.spacing.3}"
+    },
+    "spacious": {
+      "cardPadding": "{spacing.primitive.spacing.6}",
+      "sectionGap": "{spacing.primitive.spacing.8}",
+      "tableRowHeight": "{component.table.row-height-spacious}",
+      "tableCellPaddingInline": "{spacing.primitive.spacing.4}",
+      "tableCellPaddingBlock": "{spacing.primitive.spacing.3}",
+      "formGroupGap": "{spacing.primitive.spacing.6}",
+      "controlPaddingInline": "{spacing.primitive.spacing.4}"
+    }
+  },
+  "modal": {
+    "smallMaxWidth": "{spacing.primitive.layout.modal-small}",
+    "mediumMaxWidth": "{spacing.primitive.layout.modal-medium}",
+    "largeMaxWidth": "{spacing.primitive.layout.modal-large}",
+    "maxHeight": "calc(100vh - 32px)",
+    "viewportGutter": "{spacing.primitive.spacing.4}",
+    "narrowPresentation": "near-full-screen sheet with independently scrollable body"
+  },
+  "dashboard": {
+    "wideKpiColumns": 4,
+    "tabletKpiColumns": 2,
+    "narrowKpiColumns": 1,
+    "mainQueueColumns": 8,
+    "supportingPanelColumns": 4,
+    "gutter": "{spacing.primitive.spacing.4}"
+  }
+}
+

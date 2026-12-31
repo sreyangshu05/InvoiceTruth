@@ -1,0 +1,81 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.env
+*.secret
+*.secrets
+.envrc
+.secrets/
+secrets/
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local data, databases, and backups
+.local-data/
+data/local/
+uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+*.bak
+*.sql.gz
+
+# Cloud and infrastructure state
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform/
+
+# JavaScript / TypeScript
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+htmlcov/
+
+# Test and generated output
+build/
+target/
+test-results/
+playwright-report/
+playwright/.cache/
+*.log
+
+# One-off local database inspection and migration repair scratch scripts.
+# Keep them available locally without adding them to the project repository.
+/check_db.py
+/check_tables.py
+/fix_*.py
+/backend/test_payment.py
+
+# Local IDE and operating-system files
+.vscode/
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
+desktop.ini

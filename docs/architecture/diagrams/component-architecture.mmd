@@ -1,0 +1,92 @@
+flowchart TB
+    actor["Authenticated Tenant User"]
+    api["API Boundary<br/>Authentication • rate limit<br/>tenant context • request validation"]
+    actor --> api
+
+    subgraph app["InvoiceTruth Modular Business Application"]
+        access["Tenant & Access<br/>membership • roles • field policy"]
+        intake["Intake & Evidence<br/>upload • validation • checksum<br/>immutable object reference"]
+        workflow["Document / Review Workflow<br/>state machine • review assignment"]
+        classify["Classification & Extraction<br/>text parsing • OCR orchestration<br/>versioned fields • confidence"]
+        entity["Entity Resolution<br/>canonical entities • aliases"]
+        procurement["Procurement & Delivery<br/>PO • delivery / GRN • quantities"]
+        bankImport["Bank Import<br/>CSV / OFX • dedupe • balance checks"]
+        reconciliation["Reconciliation Engine<br/>deterministic matching • allocations"]
+        exceptions["Duplicate & Discrepancy Detection<br/>variance • exceptions • evidence"]
+        approvals["Approval & Waiver Workflow<br/>SoD • reason • authorization"]
+        audit["Audit & Export<br/>append-only events • ZIP / manifest"]
+        dashboard["Dashboard & Query Services<br/>tenant-scoped review queues"]
+        admin["Tenant Administration<br/>users • roles • settings"]
+        adapters["Integration Adapters<br/>email • OCR • accounting • bank"]
+
+        api --> access
+        api --> intake
+        api --> workflow
+        api --> procurement
+        api --> bankImport
+        api --> approvals
+        api --> dashboard
+        api --> admin
+
+        intake --> workflow
+        workflow --> classify
+        classify --> entity
+        entity --> reconciliation
+        procurement --> reconciliation
+        bankImport --> entity
+        bankImport --> reconciliation
+        reconciliation --> exceptions
+        exceptions --> approvals
+        approvals --> audit
+        intake --> audit
+        classify --> audit
+        entity --> audit
+        reconciliation --> audit
+        admin --> audit
+        audit --> dashboard
+        reconciliation --> dashboard
+        workflow --> dashboard
+
+        classify <--> adapters
+        intake <--> adapters
+        bankImport <--> adapters
+    end
+
+    queue[["Managed Queue + DLQ<br/>versioned job envelopes"]]
+    ocrWorker["OCR / File Worker Pool<br/>isolated resource limits"]
+    otherWorkers["Import / Match / Export Worker Pool"]
+    db[("PostgreSQL<br/>tenant RLS • domain data<br/>audit • outbox • job state")]
+    objectStore[("Private Object Storage<br/>original evidence • hashes • exports")]
+    ocrProvider["External OCR Provider<br/>approved provider only"]
+    emailProvider["Inbound Email Gateway"]
+
+    intake -->|"durable object write"| objectStore
+    intake -->|"transactional metadata + outbox"| db
+    workflow -->|"job state / outbox"| db
+    db -->|"outbox dispatch"| queue
+    queue --> ocrWorker
+    queue --> otherWorkers
+    ocrWorker -->|"load authorized source"| objectStore
+    ocrWorker -->|"OCR call via adapter"| ocrProvider
+    ocrProvider -->|"result"| ocrWorker
+    ocrWorker -->|"versioned extraction"| db
+    otherWorkers -->|"domain service use cases"| reconciliation
+    otherWorkers -->|"persist state / audit"| db
+    emailProvider -->|"message + attachments"| adapters
+    access -->|"tenant-scoped reads/writes"| db
+    entity -->|"tenant-scoped reads/writes"| db
+    procurement -->|"tenant-scoped reads/writes"| db
+    bankImport -->|"tenant-scoped reads/writes"| db
+    reconciliation -->|"ACID financial state"| db
+    approvals -->|"approval + audit transaction"| db
+    audit -->|"append-only log / export metadata"| db
+    audit -->|"authorized archive"| objectStore
+
+    classDef appNode fill:#e8f2ff,stroke:#3167a8,color:#102a43;
+    classDef dataNode fill:#e9f7ef,stroke:#38845b,color:#173d29;
+    classDef extNode fill:#f3e8ff,stroke:#8055a5,color:#302040;
+    classDef actorNode fill:#fff6dd,stroke:#b7791f,color:#46340b;
+    class actor actorNode;
+    class api,access,intake,workflow,classify,entity,procurement,bankImport,reconciliation,exceptions,approvals,audit,dashboard,admin,adapters,ocrWorker,otherWorkers appNode;
+    class queue,db,objectStore dataNode;
+    class ocrProvider,emailProvider extNode;

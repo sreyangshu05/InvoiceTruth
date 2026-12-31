@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.invoicetruth.example/jobs/job-envelope.v1.json",
+  "title": "InvoiceTruth job envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "job_type",
+    "correlation_id",
+    "idempotency_key",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": { "const": "1" },
+    "job_id": { "type": "string", "format": "uuid" },
+    "job_type": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": "string", "minLength": 8, "maxLength": 64 },
+    "idempotency_key": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "payload": { "type": "object" }
+  }
+}

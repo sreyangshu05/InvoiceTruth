@@ -1,0 +1,37 @@
+flowchart LR
+    owner["Business Owner / Org Admin"]
+    bookkeeper["Bookkeeper / Finance Manager"]
+    receiver["Warehouse Receiver"]
+    auditor["External Auditor"]
+    counterparty["Supplier / Customer<br/>No InvoiceTruth account"]
+
+    subgraph invoiceTruth["InvoiceTruth SaaS"]
+        product["Financial evidence and reconciliation platform<br/>Tenant/RBAC • document intake • OCR review<br/>entity resolution • reconciliation • approvals<br/>audit trail • dashboard • export"]
+    end
+
+    idp["Identity Provider<br/>OIDC / SSO + MFA"]
+    email["Inbound Email Service<br/>Dedicated tenant addresses"]
+    ocr["OCR / Document AI Provider<br/>Vendor and region TBD"]
+    platform["Cloud Platform Services<br/>PostgreSQL • Object Storage<br/>Queue • Keys • Monitoring"]
+    accounting["Accounting Systems<br/>Zoho • QBO • Xero • Tally<br/>V1.5"]
+    bank["Consented Bank / Payment Feeds<br/>RBI AA • Plaid • others<br/>V2.0"]
+
+    owner -->|"Setup, manage, review, approve"| product
+    bookkeeper -->|"Upload, reconcile, investigate, export"| product
+    receiver -->|"Submit delivery photo<br/>masked receiving view"| product
+    auditor -->|"Time-bound read-only audit access"| product
+    counterparty -->|"Send documents to tenant email"| email
+    email -->|"Validated message and attachments"| product
+    product <-->|"OIDC login / identity claims"| idp
+    product -->|"Async extraction request"| ocr
+    ocr -->|"Text, fields, confidence, coordinates"| product
+    product <-->|"Tenant data, immutable files,<br/>jobs, keys, telemetry"| platform
+    product <-->|"Import / sync APIs"| accounting
+    product <-->|"Consented transactions / webhooks"| bank
+
+    classDef internal fill:#e8f2ff,stroke:#3167a8,color:#102a43;
+    classDef actor fill:#fff6dd,stroke:#b7791f,color:#46340b;
+    classDef external fill:#f3e8ff,stroke:#8055a5,color:#302040;
+    class owner,bookkeeper,receiver,auditor,counterparty actor;
+    class product internal;
+    class idp,email,ocr,platform,accounting,bank external;

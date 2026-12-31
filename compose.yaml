@@ -1,0 +1,23 @@
+name: invoicetruth-local
+
+services:
+  postgres:
+    image: postgres:18.7-alpine3.23
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: invoicetruth
+      POSTGRES_PASSWORD: invoicetruth_dev_only
+      POSTGRES_DB: invoicetruth
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoicetruth -d invoicetruth"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

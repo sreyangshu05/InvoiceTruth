@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools==84.1.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invoicetruth"
+version = "0.0.1"
+description = "InvoiceTruth API and worker foundation"
+requires-python = ">=3.14,<3.15"
+readme = "README.md"
+license = { text = "Proprietary" }
+authors = [{ name = "InvoiceTruth" }]
+dependencies = [
+  "fastapi==0.165.0",
+  "email-validator==2.2.0",
+  "uvicorn[standard]==0.38.0",
+  "pydantic==2.12.5",
+  "pydantic-settings==2.14.2",
+  "python-multipart==0.0.31",
+  "sqlalchemy==2.0.44",
+  "alembic==1.17.2",
+  "psycopg[binary]==3.2.12",
+  "Authlib==1.9.1",
+  "cryptography==50.0.0",
+  "httpx==0.28.1",
+  "structlog==25.5.0",
+  "prometheus-client==0.20.0",
+  "pypdfium2==5.15.2",
+  "Pillow==13.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.0.3",
+  "pytest-asyncio==0.25.3",
+  "pytest-cov==7.0.0",
+  "ruff==0.14.6",
+  "hypothesis==6.148.1",
+  "pip-audit==2.9.0",
+]
+
+[project.scripts]
+invoicetruth-api = "invoicetruth.api.app:run"
+invoicetruth-worker = "invoicetruth.workers.document.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q --strict-markers"
+markers = [
+  "integration: requires local PostgreSQL",
+  "asyncio: async tests",
+]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]
+ignore = ["B008"]
+
+[tool.coverage.run]
+source = ["invoicetruth"]
+branch = true

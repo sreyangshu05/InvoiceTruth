@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18.7-alpine3.23
+        env:
+          POSTGRES_USER: invoicetruth
+          POSTGRES_PASSWORD: invoicetruth_dev_only
+          POSTGRES_DB: invoicetruth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U invoicetruth -d invoicetruth_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      INVOICETRUTH_ENVIRONMENT: test
+      INVOICETRUTH_API_PUBLIC_BASE_URL: http://127.0.0.1:8000
+      INVOICETRUTH_WEB_ORIGIN: http://127.0.0.1:5173
+      INVOICETRUTH_DATABASE_URL: postgresql+psycopg://invoicetruth:invoicetruth_dev_only@127.0.0.1:5432/invoicetruth_test
+      INVOICETRUTH_OBJECT_STORAGE_BACKEND: filesystem
+      INVOICETRUTH_OBJECT_STORAGE_LOCAL_ROOT: .local-data/ci-objects
+      INVOICETRUTH_SESSION_SECRET: test-session-secret-must-be-at-least-32-chars
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip install --no-deps --no-build-isolation -e .
+      - run: python ../scripts/export-openapi.py
+      - run: git diff --exit-code -- ../contracts/openapi/openapi.json
+      - run: python -m ruff check src tests
+      - run: python -m ruff format --check src tests
+      - run: python -m alembic upgrade head
+      - run: python -m pytest
+      - run: python -m pip_audit -r requirements.lock

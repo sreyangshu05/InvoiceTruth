@@ -1,0 +1,66 @@
+"""Notifications & Communication Module.
+
+P18 — Notifications & Communication Infrastructure.
+"""
+
+from invoicetruth.notifications.domain import (
+    BusinessEvent,
+    DeliveryProviderConfig,
+    EmailSuppression,
+    Notification,
+    NotificationChannel,
+    NotificationDeliveryAttempt,
+    NotificationDigest,
+    NotificationDigestItem,
+    NotificationEventProcessed,
+    NotificationRecipient,
+    NotificationSubscription,
+    NotificationTemplate,
+    NotificationTemplateVersion,
+    OrganizationNotificationPolicy,
+    UserNotificationPreference,
+)
+from invoicetruth.notifications.service import (
+    DigestService,
+    EmailDeliveryService,
+    InAppNotificationService,
+    NotificationCreationService,
+    NotificationEventClient,
+    NotificationLifecycleService,
+    NotificationRoutingEngine,
+    PreferencesService,
+    ProviderService,
+    ReminderService,
+    SuppressionService,
+    TemplateService,
+)
+
+__all__ = [
+    "BusinessEvent",
+    "Notification",
+    "NotificationRecipient",
+    "NotificationChannel",
+    "NotificationDeliveryAttempt",
+    "NotificationEventProcessed",
+    "NotificationTemplate",
+    "NotificationTemplateVersion",
+    "UserNotificationPreference",
+    "OrganizationNotificationPolicy",
+    "NotificationSubscription",
+    "DeliveryProviderConfig",
+    "EmailSuppression",
+    "NotificationDigest",
+    "NotificationDigestItem",
+    "NotificationEventClient",
+    "NotificationCreationService",
+    "NotificationRoutingEngine",
+    "NotificationLifecycleService",
+    "PreferencesService",
+    "TemplateService",
+    "EmailDeliveryService",
+    "InAppNotificationService",
+    "DigestService",
+    "ReminderService",
+    "SuppressionService",
+    "ProviderService",
+]

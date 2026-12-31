@@ -1,0 +1,365 @@
+erDiagram
+    Organization ||--o{ BusinessEntity : "contains"
+    Organization ||--o{ Membership : "has members"
+    UserAccount ||--o{ Membership : "joins"
+    Organization ||--o{ Role : "defines"
+    Membership }o--o{ Role : "receives"
+    Role }o--o{ Permission : "grants"
+    Organization ||--o{ Party : "owns"
+    Party ||--o{ BusinessPartnerRole : "has business roles"
+    Party ||--o{ Contact : "has contacts"
+    BusinessAddress o|--o{ Contact : "is contact address"
+    Party o|--o{ BusinessAddress : "has address"
+    Organization o|--o{ BusinessAddress : "has address"
+    BusinessEntity o|--o{ BusinessAddress : "has address"
+    Party o|--o{ TaxIdentifier : "has tax identifier"
+    Organization o|--o{ TaxIdentifier : "has tax identifier"
+    BusinessEntity o|--o{ TaxIdentifier : "has tax identifier"
+    Organization ||--o{ Document : "owns"
+    Document ||--|{ DocumentVersion : "has immutable versions"
+    DocumentVersion ||--o{ ExtractionResult : "is processed into"
+    ExtractionResult ||--o{ ExtractedField : "contains candidates"
+    Organization ||--o{ PurchaseOrder : "owns"
+    BusinessEntity o|--o{ PurchaseOrder : "scopes"
+    BusinessPartnerRole ||--o{ PurchaseOrder : "supplies"
+    Document }o--o{ PurchaseOrder : "has source evidence"
+    PurchaseOrder ||--|{ PurchaseOrderItem : "contains"
+    Organization ||--o{ PurchaseInvoice : "owns"
+    BusinessEntity o|--o{ PurchaseInvoice : "scopes"
+    BusinessPartnerRole ||--o{ PurchaseInvoice : "issues"
+    Document }o--o{ PurchaseInvoice : "supports"
+    PurchaseInvoice ||--|{ PurchaseInvoiceItem : "contains"
+    Organization ||--o{ GoodsReceipt : "owns"
+    BusinessEntity o|--o{ GoodsReceipt : "scopes"
+    PurchaseOrder ||--o{ GoodsReceipt : "is received by"
+    DeliveryRecord o|--o{ GoodsReceipt : "is accepted as"
+    GoodsReceipt ||--|{ GoodsReceiptItem : "accepts"
+    PurchaseOrderItem o|--o{ GoodsReceiptItem : "is accepted against"
+    DeliveryItem o|--o{ GoodsReceiptItem : "is accepted from"
+    Organization ||--o{ DeliveryRecord : "owns"
+    BusinessEntity o|--o{ DeliveryRecord : "scopes"
+    DeliveryRecord ||--|{ DeliveryItem : "contains"
+    PurchaseOrderItem o|--o{ DeliveryItem : "is delivered against"
+    DeliveryRecord }o--o{ Document : "has evidence"
+    GoodsReceipt }o--o{ Document : "has evidence"
+    ReturnRecord }o--o{ Document : "has evidence"
+    DeliveryRecord ||--o{ ReturnRecord : "may be returned from"
+    Organization ||--o{ Payment : "owns"
+    BusinessEntity o|--o{ Payment : "scopes"
+    Payment o|--o{ BankTransaction : "is represented by"
+    BankTransaction }o--o{ Document : "has statement evidence"
+    Payment ||--o{ PaymentReference : "has references"
+    Payment ||--o{ PaymentAllocation : "funds"
+    PurchaseInvoice ||--o{ PaymentAllocation : "is settled by"
+    Organization ||--o{ ReconciliationSession : "runs"
+    ReconciliationSession ||--o{ ReconciliationCandidate : "evaluates"
+    PurchaseOrder o|--o{ ReconciliationCandidate : "is considered in"
+    PurchaseOrderItem o|--o{ ReconciliationCandidate : "is considered in"
+    PurchaseInvoice o|--o{ ReconciliationCandidate : "is considered in"
+    PurchaseInvoiceItem o|--o{ ReconciliationCandidate : "is considered in"
+    GoodsReceipt o|--o{ ReconciliationCandidate : "is considered in"
+    GoodsReceiptItem o|--o{ ReconciliationCandidate : "is considered in"
+    DeliveryRecord o|--o{ ReconciliationCandidate : "is considered in"
+    DeliveryItem o|--o{ ReconciliationCandidate : "is considered in"
+    Payment o|--o{ ReconciliationCandidate : "is considered in"
+    BankTransaction o|--o{ ReconciliationCandidate : "is considered in"
+    ReconciliationCandidate ||--o{ MatchingDecision : "receives decisions"
+    ReconciliationCandidate o|--o{ Discrepancy : "raises"
+    MatchingDecision o|--o{ Discrepancy : "explains"
+    Discrepancy ||--o{ Investigation : "has investigations"
+    Discrepancy o|--o{ Approval : "may require"
+    MatchingDecision o|--o{ Approval : "may require"
+    Organization ||--o{ Workflow : "configures"
+    Workflow ||--o{ WorkflowExecution : "runs"
+    WorkflowExecution o|--o{ Notification : "may generate"
+    Membership o|--o{ Notification : "receives"
+    Organization ||--o{ IntegrationConnection : "configures"
+    Organization ||--o{ AuditEvent : "records"
+    UserAccount o|--o{ AuditEvent : "acts in"
+
+    Organization {
+        uuid id PK
+        string slug UK
+        string displayName
+        string status
+    }
+    BusinessEntity {
+        uuid id PK
+        uuid tenantId FK
+        string code
+        string entityType
+    }
+    UserAccount {
+        uuid id PK
+        string identitySubject UK
+        string email
+        string status
+    }
+    Membership {
+        uuid id PK
+        uuid tenantId FK
+        uuid userId FK
+        string status
+    }
+    Role {
+        uuid id PK
+        uuid tenantId FK
+        string name
+    }
+    Permission {
+        string code PK
+        string description
+    }
+    Party {
+        uuid id PK
+        uuid tenantId FK
+        string partyType
+        string displayName
+    }
+    BusinessPartnerRole {
+        uuid id PK
+        uuid tenantId FK
+        uuid partyId FK
+        string roleKind
+    }
+    Contact {
+        uuid id PK
+        uuid tenantId FK
+        uuid partyId FK
+        uuid businessAddressId FK
+        string name
+        string email
+    }
+    BusinessAddress {
+        uuid id PK
+        uuid tenantId FK
+        uuid partyId FK
+        uuid organizationId FK
+        uuid businessEntityId FK
+        string addressType
+        string countryCode
+    }
+    TaxIdentifier {
+        uuid id PK
+        uuid tenantId FK
+        uuid partyId FK
+        uuid organizationId FK
+        uuid businessEntityId FK
+        string jurisdiction
+        string identifierType
+    }
+    Document {
+        uuid id PK
+        uuid tenantId FK
+        string documentType
+        string processingStatus
+    }
+    DocumentVersion {
+        uuid id PK
+        uuid tenantId FK
+        uuid documentId FK
+        int versionNumber
+        string checksum
+    }
+    ExtractionResult {
+        uuid id PK
+        uuid tenantId FK
+        uuid documentVersionId FK
+        string status
+        string providerVersion
+    }
+    ExtractedField {
+        uuid id PK
+        uuid tenantId FK
+        uuid extractionResultId FK
+        string fieldKey
+        decimal confidence
+    }
+    PurchaseOrder {
+        uuid id PK
+        uuid tenantId FK
+        uuid businessEntityId FK
+        uuid supplierRoleId FK
+        string orderNumber
+        string currencyCode
+    }
+    PurchaseOrderItem {
+        uuid id PK
+        uuid tenantId FK
+        uuid purchaseOrderId FK
+        int lineNumber
+        decimal quantity
+    }
+    PurchaseInvoice {
+        uuid id PK
+        uuid tenantId FK
+        uuid businessEntityId FK
+        uuid supplierRoleId FK
+        string invoiceNumber
+        string currencyCode
+    }
+    PurchaseInvoiceItem {
+        uuid id PK
+        uuid tenantId FK
+        uuid purchaseInvoiceId FK
+        int lineNumber
+        decimal lineAmount
+    }
+    GoodsReceipt {
+        uuid id PK
+        uuid tenantId FK
+        uuid businessEntityId FK
+        uuid purchaseOrderId FK
+        uuid deliveryRecordId FK
+        string status
+    }
+    GoodsReceiptItem {
+        uuid id PK
+        uuid tenantId FK
+        uuid goodsReceiptId FK
+        uuid purchaseOrderItemId FK
+        decimal acceptedQuantity
+    }
+    DeliveryRecord {
+        uuid id PK
+        uuid tenantId FK
+        uuid businessEntityId FK
+        uuid purchaseOrderId FK
+        uuid supplierRoleId FK
+        string deliveryReference
+        string status
+    }
+    DeliveryItem {
+        uuid id PK
+        uuid tenantId FK
+        uuid deliveryRecordId FK
+        uuid purchaseOrderItemId FK
+        decimal deliveredQuantity
+    }
+    ReturnRecord {
+        uuid id PK
+        uuid tenantId FK
+        uuid deliveryRecordId FK
+        string reasonCode
+        string status
+    }
+    Payment {
+        uuid id PK
+        uuid tenantId FK
+        uuid businessEntityId FK
+        string currencyCode
+        decimal amount
+        string status
+    }
+    BankTransaction {
+        uuid id PK
+        uuid tenantId FK
+        uuid paymentId FK
+        string sourceRowKey
+        string currencyCode
+        decimal amount
+    }
+    PaymentAllocation {
+        uuid id PK
+        uuid tenantId FK
+        uuid paymentId FK
+        uuid purchaseInvoiceId FK
+        string currencyCode
+        decimal allocatedAmount
+    }
+    PaymentReference {
+        uuid id PK
+        uuid tenantId FK
+        uuid paymentId FK
+        string rawReference
+        string normalizedReference
+    }
+    ReconciliationSession {
+        uuid id PK
+        uuid tenantId FK
+        uuid createdByUserId FK
+        string policyVersion
+        string status
+    }
+    ReconciliationCandidate {
+        uuid id PK
+        uuid tenantId FK
+        uuid sessionId FK
+        uuid purchaseOrderId FK
+        uuid purchaseOrderItemId FK
+        uuid purchaseInvoiceId FK
+        uuid purchaseInvoiceItemId FK
+        uuid goodsReceiptId FK
+        uuid goodsReceiptItemId FK
+        uuid deliveryRecordId FK
+        uuid deliveryItemId FK
+        uuid paymentId FK
+        uuid bankTransactionId FK
+    }
+    MatchingDecision {
+        uuid id PK
+        uuid tenantId FK
+        uuid candidateId FK
+        int decisionVersion
+        string outcome
+    }
+    Discrepancy {
+        uuid id PK
+        uuid tenantId FK
+        uuid candidateId FK
+        uuid matchingDecisionId FK
+        string category
+        string status
+    }
+    Investigation {
+        uuid id PK
+        uuid tenantId FK
+        uuid discrepancyId FK
+        uuid actorUserId FK
+        string status
+    }
+    Approval {
+        uuid id PK
+        uuid tenantId FK
+        uuid discrepancyId FK
+        uuid matchingDecisionId FK
+        uuid approverUserId FK
+        string decision
+    }
+    AuditEvent {
+        uuid id PK
+        uuid tenantId FK
+        uuid actorUserId FK
+        string targetType
+        string targetId
+        string action
+    }
+    Workflow {
+        uuid id PK
+        uuid tenantId FK
+        int version
+        string name
+        string status
+    }
+    WorkflowExecution {
+        uuid id PK
+        uuid tenantId FK
+        uuid workflowId FK
+        string targetType
+        string targetId
+        string status
+    }
+    Notification {
+        uuid id PK
+        uuid tenantId FK
+        uuid membershipId FK
+        uuid workflowExecutionId FK
+        string deliveryStatus
+    }
+    IntegrationConnection {
+        uuid id PK
+        uuid tenantId FK
+        string provider
+        string secretReference
+        string status
+    }

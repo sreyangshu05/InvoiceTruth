@@ -1,0 +1,101 @@
+{
+  "spacing": {
+  "meta": {
+    "name": "InvoiceTruth Spacing and Layout Tokens",
+    "version": "1.0.0-proposed",
+    "status": "proposed",
+    "description": "Spacing, shape, elevation, layering, motion and responsive dimensions."
+  },
+  "primitive": {
+    "spacing": {
+      "0": { "$type": "dimension", "$value": "0px" },
+      "1": { "$type": "dimension", "$value": "4px" },
+      "2": { "$type": "dimension", "$value": "8px" },
+      "3": { "$type": "dimension", "$value": "12px" },
+      "4": { "$type": "dimension", "$value": "16px" },
+      "5": { "$type": "dimension", "$value": "20px" },
+      "6": { "$type": "dimension", "$value": "24px" },
+      "8": { "$type": "dimension", "$value": "32px" },
+      "10": { "$type": "dimension", "$value": "40px" },
+      "12": { "$type": "dimension", "$value": "48px" }
+    },
+    "layout": {
+      "header-height": { "$type": "dimension", "$value": "64px" },
+      "header-height-mobile": { "$type": "dimension", "$value": "56px" },
+      "sidebar-width": { "$type": "dimension", "$value": "248px" },
+      "sidebar-width-collapsed": { "$type": "dimension", "$value": "72px" },
+      "page-gutter": { "$type": "dimension", "$value": "24px" },
+      "page-gutter-tablet": { "$type": "dimension", "$value": "20px" },
+      "page-gutter-narrow": { "$type": "dimension", "$value": "16px" },
+      "content-max-width": { "$type": "dimension", "$value": "1440px" },
+      "panel-min-width": { "$type": "dimension", "$value": "300px" },
+      "modal-small": { "$type": "dimension", "$value": "400px" },
+      "modal-medium": { "$type": "dimension", "$value": "560px" },
+      "modal-large": { "$type": "dimension", "$value": "800px" }
+    },
+    "border-width": {
+      "none": { "$type": "dimension", "$value": "0px" },
+      "hairline": { "$type": "dimension", "$value": "1px" },
+      "emphasis": { "$type": "dimension", "$value": "2px" },
+      "focus": { "$type": "dimension", "$value": "3px" },
+      "callout": { "$type": "dimension", "$value": "4px" }
+    },
+    "radius": {
+      "none": { "$type": "dimension", "$value": "0px" },
+      "sm": { "$type": "dimension", "$value": "4px" },
+      "md": { "$type": "dimension", "$value": "6px" },
+      "lg": { "$type": "dimension", "$value": "8px" },
+      "pill": { "$type": "dimension", "$value": "999px" }
+    },
+    "shadow": {
+      "none": { "$type": "shadow", "$value": { "color": "rgba(0, 0, 0, 0)", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" } },
+      "menu": { "$type": "shadow", "$value": { "color": "rgba(23, 50, 77, 0.10)", "offsetX": "0px", "offsetY": "4px", "blur": "12px", "spread": "0px" } },
+      "overlay": { "$type": "shadow", "$value": { "color": "rgba(23, 50, 77, 0.14)", "offsetX": "0px", "offsetY": "12px", "blur": "32px", "spread": "0px" } },
+      "dark-overlay": { "$type": "shadow", "$value": { "color": "rgba(0, 0, 0, 0.35)", "offsetX": "0px", "offsetY": "12px", "blur": "32px", "spread": "0px" } },
+      "dark-menu": { "$type": "shadow", "$value": { "color": "rgba(0, 0, 0, 0.28)", "offsetX": "0px", "offsetY": "4px", "blur": "12px", "spread": "0px" } }
+    },
+    "elevation": {
+      "0": { "$type": "number", "$value": 0, "$description": "Canvas-level content; no shadow." },
+      "1": { "$type": "number", "$value": 1, "$description": "Floating menu; map to shadow.menu." },
+      "2": { "$type": "number", "$value": 2, "$description": "Dialog or overlay; map to shadow.overlay." }
+    },
+    "z-index": {
+      "base": { "$type": "number", "$value": 0 },
+      "sticky": { "$type": "number", "$value": 10 },
+      "header": { "$type": "number", "$value": 20 },
+      "sidebar": { "$type": "number", "$value": 30 },
+      "popover": { "$type": "number", "$value": 40 },
+      "modal": { "$type": "number", "$value": 50 },
+      "toast": { "$type": "number", "$value": 60 }
+    },
+    "duration": {
+      "instant": { "$type": "duration", "$value": "0ms" },
+      "fast": { "$type": "duration", "$value": "120ms" },
+      "normal": { "$type": "duration", "$value": "180ms" },
+      "slow": { "$type": "duration", "$value": "240ms" }
+    },
+    "easing": {
+      "standard": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] },
+      "emphasized": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] }
+    },
+    "breakpoint": {
+      "narrow": { "$type": "dimension", "$value": "480px" },
+      "tablet": { "$type": "dimension", "$value": "768px" },
+      "desktop": { "$type": "dimension", "$value": "1200px" },
+      "wide": { "$type": "dimension", "$value": "1440px" }
+    }
+  },
+  "semantic": {
+    "spacing": {
+      "inline-gap": { "$type": "dimension", "$value": "{spacing.primitive.spacing.2}" },
+      "control-gap": { "$type": "dimension", "$value": "{spacing.primitive.spacing.3}" },
+      "section-gap": { "$type": "dimension", "$value": "{spacing.primitive.spacing.6}" },
+      "page-gutter": { "$type": "dimension", "$value": "{spacing.primitive.layout.page-gutter}" }
+    },
+    "elevation": {
+      "floating-menu": { "$type": "shadow", "$value": "{spacing.primitive.shadow.menu}" },
+      "dialog": { "$type": "shadow", "$value": "{spacing.primitive.shadow.overlay}" }
+    }
+    }
+  }
+}

@@ -1,0 +1,144 @@
+flowchart TD
+    subgraph IDENTITY["Identity and organization"]
+        U01A["UF-01 Register or sign in"] --> U01B{"Proof valid?"}
+        U01B -->|No| U01R["Retry or account recovery"]
+        U01B -->|Yes| U01C{"Organization exists?"}
+        U01C -->|No| U03A["UF-03 Create organization"]
+        U01C -->|Yes| U01D{"One or more memberships?"}
+        U01D -->|One| U01E["Open authorized workspace"]
+        U01D -->|Many| U04A["UF-04 Select organization"]
+        U04A --> U04B["Revalidate membership and clear old tenant state"]
+        U04B --> U01E
+        U03A --> U03B["Set business profile and base currency"]
+        U03B --> U03C{"Provisioned?"}
+        U03C -->|No| U03R["Show failure and safe retry"]
+        U03C -->|Yes| U05A["UF-05 Invite team or skip"]
+        U05A -->|Skip invite| U01E
+        U05A -->|Send invite| U05B["Invitee verifies identity and accepts"]
+        U05B --> U01E
+        U02A["UF-02 Request recovery"] --> U02B{"Valid one-time proof?"}
+        U02B -->|No| U02R["Request new proof"]
+        U02B -->|Yes| U02C["Recover account and revoke old sessions"]
+        U02C --> U01A
+        U23A["UF-23 Profile or organization settings"] --> U23B{"Authorized and current version?"}
+        U23B -->|No| U23R["Explain denial or reload version"]
+        U23B -->|Yes| U23C["Save audited change"]
+        U23C --> U01E
+    end
+
+    subgraph DOCUMENTS["Documents and purchasing"]
+        U08A["UF-08 Upload or capture"] --> U08B{"Valid, clean and unique?"}
+        U08B -->|No| U08R["Reject, quarantine, resolve duplicate or retry"]
+        U08B -->|Yes| U08C["Store immutable original and queue processing"]
+        U08C --> U09A["UF-09 Review extraction"]
+        U09A --> U09B{"Source supports fields?"}
+        U09B -->|No| U09R["Keep needs review and request evidence"]
+        U09B -->|Yes| U09C["Save append-only correction version"]
+        U09C --> U10A["UF-10 Create or update invoice record"]
+        U10A --> U10B{"Duplicate or validation conflict?"}
+        U10B -->|Yes| U10R["Resolve candidate or correct source data"]
+        U10B -->|No| U10C["Link invoice to source"]
+        U11A["UF-11 Create or import PO"] --> U11B{"Valid supplier and PO version?"}
+        U11B -->|No| U11R["Resolve supplier, row or revision"]
+        U11B -->|Yes| U11C["Save versioned PO"]
+        U06A["UF-06 Create supplier"] --> U06B{"Existing or ambiguous identity?"}
+        U06B -->|Existing| U06C["Open canonical supplier"]
+        U06B -->|Ambiguous| U06R["Human review; do not merge"]
+        U06B -->|New| U06D["Create supplier with audit"]
+        U07A["UF-07 Customer create feature gate"] --> U07B{"V1.5 enabled?"}
+        U07B -->|No| U07R["Explain unavailable; return to AP work"]
+        U07B -->|Yes| U07C["Resolve duplicate then create customer"]
+        U12A["UF-12 Record goods receipt"] --> U12B{"Open PO and authorized scope?"}
+        U12B -->|No| U12R["Reload or route to Procurement"]
+        U12B -->|Yes| U12C["Record observed accepted quantities"]
+        U13A["UF-13 Verify delivery evidence"] --> U13B{"Evidence and quantities agree?"}
+        U13B -->|No| U13R["Open exception or request clearer evidence"]
+        U13B -->|Yes| U13C["Record evidence verification separately"]
+        U12C --> U13A
+    end
+
+    subgraph FINANCE["Payments and reconciliation"]
+        U15A["UF-15 Import CSV or OFX"] --> U15B{"Mapping and rows valid?"}
+        U15B -->|No| U15R["Correct mapping or inspect rejected rows"]
+        U15B -->|Yes| U15C["Deduplicate and validate balances"]
+        U15C --> U14A["UF-14 Record payment evidence"]
+        U14A --> U16A["UF-16 Reconcile invoice evidence"]
+        U10C --> U16A
+        U11C --> U16A
+        U13C --> U16A
+        U16A --> U16B{"Exact eligible match?"}
+        U16B -->|No| U16R["Create exception or request missing evidence"]
+        U16B -->|Yes| U16C["Record match decision and provenance"]
+        U16C --> U16D{"Approval required?"}
+        U16D -->|Yes| U19A["UF-19 Approve or reject"]
+        U16D -->|No| U16E["Show reconciliation state"]
+        U17A["UF-17 Partial allocation feature gate"] --> U17B{"V1.5 enabled?"}
+        U17B -->|No| U17R["Keep unmatched; investigate short payment"]
+        U17B -->|Yes| U17C["Validate balances and allocate atomically"]
+        U17C --> U17D["Show remaining due and unapplied amount"]
+        U18A["UF-18 Investigate discrepancy"] --> U18B{"Evidence or correction needed?"}
+        U18B -->|Yes| U18R["Assign, request evidence or correct source"]
+        U18B -->|No| U18C["Propose reasoned disposition"]
+        U18C --> U19A
+        U19A --> U19B{"Eligible, non-conflicted approver?"}
+        U19B -->|No| U19R["Reassign or return for correction"]
+        U19B -->|Yes| U19C{"Approve?"}
+        U19C -->|No| U19D["Reject with reason and return to investigation"]
+        U19C -->|Yes| U19E["Owning module rechecks and executes approved command"]
+        U19E --> U16E
+    end
+
+    subgraph REPORTS["Evidence, reports and settings"]
+        U20A["UF-20 View or generate report"] --> U20B{"Authorized and supported?"}
+        U20B -->|No| U20R["Explain unavailable or denied"]
+        U20B -->|Yes| U20C["Render report or queue export"]
+        U24A["UF-24 Request data export"] --> U24B{"Scope and fields authorized?"}
+        U24B -->|No| U24R["Correct scope or request access"]
+        U24B -->|Yes| U24C["Queue idempotent export job"]
+        U24C --> U24D{"Ready and still authorized?"}
+        U24D -->|No| U24R["Refresh status or request access"]
+        U24D -->|Yes| U24E["Download with expiry and manifest"]
+        U21A["UF-21 Inspect evidence"] --> U21B{"Membership or grant valid?"}
+        U21B -->|No| U21R["Clear cached evidence and request access"]
+        U21B -->|Yes| U21C["View exact source version and history"]
+        U22A["UF-22 Configure integration"] --> U22B{"Approved connector enabled?"}
+        U22B -->|No| U22R["Keep CSV or PDF fallback"]
+        U22B -->|Yes| U22C["Consent, validate and test connection"]
+        U22C --> U22D{"Provider connection healthy?"}
+        U22D -->|No| U22R
+        U22D -->|Yes| U22E["Show least-privilege connection status"]
+    end
+
+    U01E --> U08A
+    U01E --> U06A
+    U01E --> U07A
+    U01E --> U11A
+    U01E --> U12A
+    U01E --> U15A
+    U01E --> U14A
+    U01E --> U17A
+    U01E --> U18A
+    U01E --> U20A
+    U01E --> U21A
+    U01E --> U22A
+    U01E --> U23A
+    U01E --> U24A
+    U10C --> U16A
+    U16R --> U18A
+    U19D --> U18A
+    U20C --> U24A
+    U24E --> U21A
+    U07R --> U01E
+    U08R --> U08A
+    U09R --> U09A
+    U10R --> U10A
+    U11R --> U11A
+    U12R --> U12A
+    U13R --> U13A
+    U15R --> U15A
+    U17R --> U18A
+    U18R --> U18A
+    U20R --> U20A
+    U22R --> U22A
+    U23R --> U23A
+    U24R --> U24A

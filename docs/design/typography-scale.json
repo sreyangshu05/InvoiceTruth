@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "name": "InvoiceTruth Typography Scale",
+    "version": "1.0.0-proposed",
+    "status": "proposed",
+    "description": "Responsive text-role specification. Primitive values are sourced from typography-tokens.json."
+  },
+  "source": "typography-tokens.json",
+  "fontFamily": {
+    "primary": "{typography.primitive.font-family.ui}",
+    "monospace": "{typography.primitive.font-family.monospace}",
+    "bundlingStatus": "Inter is a candidate; verify license and glyph coverage before bundling.",
+    "fallbackCandidates": {
+      "general": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "broadScriptCoverage": "\"Noto Sans\", sans-serif",
+      "cjkSimplifiedChinese": "\"Noto Sans CJK SC\", sans-serif",
+      "cjkJapanese": "\"Noto Sans CJK JP\", sans-serif",
+      "cjkKorean": "\"Noto Sans CJK KR\", sans-serif",
+      "arabic": "\"Noto Sans Arabic\", sans-serif"
+    }
+  },
+  "responsiveBreakpoints": {
+    "narrowMax": "{spacing.primitive.breakpoint.narrow}",
+    "tablet": "{spacing.primitive.breakpoint.tablet}",
+    "desktop": "{spacing.primitive.breakpoint.desktop}",
+    "note": "User zoom and text scaling must remain effective; breakpoints do not justify reducing body or dense-data text."
+  },
+  "roles": {
+    "display": {
+      "fontSize": "{typography.primitive.font-size.5xl}",
+      "narrowFontSize": "{typography.primitive.font-size.4xl}",
+      "lineHeight": 1.2,
+      "weight": "{typography.primitive.font-weight.bold}",
+      "usage": "Public marketing hero only."
+    },
+    "page-title": {
+      "fontSize": "{typography.primitive.font-size.3xl}",
+      "narrowFontSize": "{typography.primitive.font-size.2xl}",
+      "lineHeight": "{typography.primitive.line-height.tight}",
+      "weight": "{typography.primitive.font-weight.bold}",
+      "usage": "Single primary page heading."
+    },
+    "section-title": {
+      "fontSize": "{typography.primitive.font-size.xl}",
+      "narrowFontSize": "{typography.primitive.font-size.lg}",
+      "lineHeight": "{typography.primitive.line-height.snug}",
+      "weight": "{typography.primitive.font-weight.semibold}",
+      "usage": "Major content sections."
+    },
+    "subsection-title": {
+      "fontSize": "{typography.primitive.font-size.body}",
+      "lineHeight": "{typography.primitive.line-height.snug}",
+      "weight": "{typography.primitive.font-weight.semibold}",
+      "usage": "Panel, table or form subsections."
+    },
+    "body": {
+      "fontSize": "{typography.primitive.font-size.md}",
+      "lineHeight": "{typography.primitive.line-height.normal}",
+      "weight": "{typography.primitive.font-weight.regular}",
+      "usage": "Default application copy."
+    },
+    "body-large": {
+      "fontSize": "{typography.primitive.font-size.body}",
+      "lineHeight": "{typography.primitive.line-height.normal}",
+      "weight": "{typography.primitive.font-weight.regular}",
+      "usage": "Introductory and long-form help text."
+    },
+    "control-label": {
+      "fontSize": "{typography.primitive.font-size.md}",
+      "lineHeight": 1.4,
+      "weight": "{typography.primitive.font-weight.semibold}",
+      "usage": "Persistent form labels and control names."
+    },
+    "button": {
+      "fontSize": "{typography.primitive.font-size.md}",
+      "lineHeight": 1.4,
+      "weight": "{typography.primitive.font-weight.semibold}",
+      "usage": "Primary, secondary and destructive button text."
+    },
+    "table-data": {
+      "fontSize": "{typography.primitive.font-size.sm}",
+      "minimumFontSize": "{typography.primitive.font-size.sm}",
+      "lineHeight": "{typography.primitive.line-height.compact}",
+      "weight": "{typography.primitive.font-weight.regular}",
+      "usage": "Dense table content; do not reduce below 13px."
+    },
+    "financial-amount": {
+      "fontSize": "{typography.primitive.font-size.md}",
+      "minimumFontSize": "{typography.primitive.font-size.sm}",
+      "lineHeight": "{typography.primitive.line-height.compact}",
+      "weight": "{typography.primitive.font-weight.medium}",
+      "numericFeatures": "{typography.semantic.numeric.financial}",
+      "usage": "Currency and primary amount columns; use tabular figures and locale-aware formatting."
+    },
+    "table-heading": {
+      "fontSize": "{typography.primitive.font-size.xs}",
+      "lineHeight": "{typography.primitive.line-height.snug}",
+      "weight": "{typography.primitive.font-weight.semibold}",
+      "usage": "Compact column labels with semantic table header markup."
+    },
+    "helper-caption": {
+      "fontSize": "{typography.primitive.font-size.xs}",
+      "lineHeight": "{typography.primitive.line-height.snug}",
+      "weight": "{typography.primitive.font-weight.regular}",
+      "usage": "Secondary instructions, source metadata and captions."
+    },
+    "eyebrow": {
+      "fontSize": "{typography.primitive.font-size.xxs}",
+      "lineHeight": "{typography.primitive.line-height.snug}",
+      "weight": "{typography.primitive.font-weight.bold}",
+      "usage": "Short nonessential metadata only; never use for critical instructions."
+    },
+    "error": {
+      "fontSize": "{typography.primitive.font-size.sm}",
+      "lineHeight": 1.4,
+      "weight": "{typography.primitive.font-weight.medium}",
+      "usage": "Field-level error text; must have an explicit text message and programmatic association."
+    },
+    "technical-identifier": {
+      "fontFamily": "{typography.primitive.font-family.monospace}",
+      "fontSize": "{typography.primitive.font-size.xs}",
+      "lineHeight": "{typography.primitive.line-height.snug}",
+      "weight": "{typography.primitive.font-weight.regular}",
+      "usage": "Correlation IDs and code-like technical values only."
+    }
+  },
+  "financialFormatting": {
+    "numericFeatures": "{typography.semantic.numeric.financial}",
+    "currency": "Format normalized amounts with locale-aware currency formatting and the record currency. Use ISO 4217 codes where symbols are ambiguous or currencies are mixed.",
+    "fractionDigits": "Use currency/domain precision and authoritative stored values; never hard-code two decimal places for all currencies.",
+    "sourceFidelity": "Keep raw/source-extracted values unchanged; display rounding must not overwrite source or accounting values.",
+    "negativeValues": "Use locale-aware negative formatting and an explicit debit/credit or transaction-direction cue; never rely only on red/green.",
+    "missingValues": "Show a truthful missing state such as Not provided, not zero.",
+    "arithmetic": "Presentation formatting must not change stored precision or reconciliation calculations."
+  },
+  "accessibility": {
+    "minimumDenseTableTextPx": 13,
+    "minimumHelperTextPx": 12,
+    "minimumFinancialAmountPx": 13,
+    "resizeAndReflow": "Validate at 200% zoom with no clipped amount, symbol, label, error or primary action.",
+    "multilingual": "Test supported scripts, glyph coverage, fallback metrics, locale formatting and right-to-left direction."
+  }
+}

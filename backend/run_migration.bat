@@ -1,0 +1,2 @@
+@echo off
+"D:\Documents\SPACE CLEAR\InvoiceTruth\backend\.venv\Scripts\python.exe" -c "from alembic.command import upgrade; from alembic.config import Config; cfg = Config('D:\Documents\SPACE CLEAR\InvoiceTruth\backend\alembic.ini'); upgrade(cfg, 'head'); print('Migration successful')"

@@ -1,0 +1,41 @@
+"""IntegrationHub domain models package."""
+
+from invoicetruth.integrationhub.domain.models import (
+    DataMapping,
+    ExternalIdentifier,
+    ExternalResource,
+    IntegrationAuditEvent,
+    IntegrationCapability,
+    IntegrationConnection,
+    IntegrationCredentialReference,
+    IntegrationDefinition,
+    IntegrationError,
+    IntegrationProvider,
+    OAuthGrant,
+    RetryAttempt,
+    SyncCheckpoint,
+    SyncExecution,
+    SyncJob,
+    WebhookEvent,
+    WebhookSubscription,
+)
+
+__all__ = [
+    "IntegrationProvider",
+    "IntegrationDefinition",
+    "IntegrationConnection",
+    "IntegrationCredentialReference",
+    "IntegrationCapability",
+    "OAuthGrant",
+    "ExternalResource",
+    "ExternalIdentifier",
+    "DataMapping",
+    "SyncJob",
+    "SyncCheckpoint",
+    "SyncExecution",
+    "WebhookSubscription",
+    "WebhookEvent",
+    "IntegrationError",
+    "RetryAttempt",
+    "IntegrationAuditEvent",
+]

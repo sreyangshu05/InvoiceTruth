@@ -1,0 +1,56 @@
+flowchart LR
+    subgraph users["Users and Counterparties"]
+        owner["Owner / Admin"]
+        bookkeeper["Bookkeeper / Finance Manager"]
+        receiver["Warehouse Receiver"]
+        auditor["External Auditor<br/>time-bound read-only"]
+        supplier["Supplier / Customer<br/>no InvoiceTruth account"]
+        browser["InvoiceTruth Web / Mobile Browser"]
+        owner --> browser
+        bookkeeper --> browser
+        receiver --> browser
+        auditor --> browser
+    end
+
+    subgraph product["InvoiceTruth Integration Boundary"]
+        edge["HTTPS API / OIDC Client"]
+        identityAdapter["Identity Adapter"]
+        emailAdapter["Inbound Email Adapter"]
+        ocrAdapter["OCR / VLM Adapter"]
+        accountingAdapter["Accounting Adapter"]
+        bankAdapter["Consented Bank Adapter"]
+        app["Tenant-scoped application services"]
+        browser --> edge
+        edge --> app
+        app <--> identityAdapter
+        emailAdapter --> app
+        app --> ocrAdapter
+        app <--> accountingAdapter
+        app <--> bankAdapter
+    end
+
+    idp["OIDC Identity Provider<br/>Google / Microsoft / managed equivalent"]
+    mail["Inbound Email Provider<br/>SMTP forwarding / webhook"]
+    ocr["Cloud OCR / Document AI<br/>vendor TBD; D-05 / D-07"]
+    accounting["Zoho Books / QuickBooks Online<br/>Xero / Tally bridge<br/>V1.5"]
+    bank["RBI AA / Plaid / payment feeds<br/>consented APIs and webhooks<br/>V2.0"]
+    storage["Regional Platform Services<br/>PostgreSQL • Object Storage<br/>Queue/DLQ • KMS"]
+    providerOps["Monitoring / Support<br/>redacted telemetry; audited access"]
+
+    identityAdapter <-->|"OIDC auth code + PKCE<br/>MFA / identity claims"| idp
+    supplier -->|"Send invoice / delivery evidence<br/>to dedicated tenant address"| mail
+    mail -->|"Inbound message and attachments<br/>recipient maps to tenant"| emailAdapter
+    ocrAdapter -->|"Async document/page request<br/>approved region and terms"| ocr
+    ocr -->|"Text, structured fields,<br/>confidence and coordinates"| ocrAdapter
+    accountingAdapter <-->|"OAuth 2.0 API import/sync<br/>V1.5; CSV/PDF fallback in V1"| accounting
+    bankAdapter <-->|"Consent-based transaction data<br/>V2.0; CSV/OFX upload in V1"| bank
+    app <-->|"Encrypted tenant records,<br/>files, jobs and keys"| storage
+    app -->|"Correlation IDs and redacted metrics"| providerOps
+    auditor -->|"Authorized, expiring access"| edge
+
+    classDef productNode fill:#e8f2ff,stroke:#3167a8,color:#102a43;
+    classDef extNode fill:#f3e8ff,stroke:#8055a5,color:#302040;
+    classDef actorNode fill:#fff6dd,stroke:#b7791f,color:#46340b;
+    class owner,bookkeeper,receiver,auditor,supplier,browser actorNode;
+    class edge,identityAdapter,emailAdapter,ocrAdapter,accountingAdapter,bankAdapter,app productNode;
+    class idp,mail,ocr,accounting,bank,storage,providerOps extNode;

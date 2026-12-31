@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "name": "InvoiceTruth Component Tokens",
+    "version": "1.0.0-proposed",
+    "status": "proposed",
+    "description": "Component-specific tokens mapped to semantic, spacing and typography tokens."
+  },
+  "component": {
+    "button": {
+      "height": { "$type": "dimension", "$value": "40px" },
+      "minimum-touch-target": { "$type": "dimension", "$value": "44px" },
+      "padding-inline": { "$type": "dimension", "$value": "{spacing.primitive.spacing.3}" },
+      "border-width": { "$type": "dimension", "$value": "{spacing.primitive.border-width.hairline}" },
+      "radius": { "$type": "dimension", "$value": "{spacing.primitive.radius.md}" },
+      "font-size": { "$type": "dimension", "$value": "{typography.primitive.font-size.md}" },
+      "font-weight": { "$type": "fontWeight", "$value": "{typography.primitive.font-weight.semibold}" },
+      "primary": {
+        "background": { "$type": "color", "$value": "{color.semantic.light.action.primary}" },
+        "foreground": { "$type": "color", "$value": "{color.semantic.light.text.on-primary-action}" },
+        "hover-background": { "$type": "color", "$value": "{color.semantic.light.action.primary-hover}" },
+        "active-background": { "$type": "color", "$value": "{color.semantic.light.action.primary-active}" }
+      },
+      "disabled": {
+        "foreground": { "$type": "color", "$value": "{color.semantic.light.action.disabled.text}" },
+        "background": { "$type": "color", "$value": "{color.semantic.light.action.disabled.surface}" },
+        "border": { "$type": "color", "$value": "{color.semantic.light.action.disabled.border}" }
+      }
+    },
+    "input": {
+      "height": { "$type": "dimension", "$value": "40px" },
+      "border-width": { "$type": "dimension", "$value": "{spacing.primitive.border-width.hairline}" },
+      "border-color": { "$type": "color", "$value": "{color.semantic.light.border.control}" },
+      "radius": { "$type": "dimension", "$value": "{spacing.primitive.radius.sm}" },
+      "padding-inline": { "$type": "dimension", "$value": "{spacing.primitive.spacing.3}" }
+    },
+    "table": {
+      "row-height-compact": { "$type": "dimension", "$value": "44px" },
+      "row-height-default": { "$type": "dimension", "$value": "48px" },
+      "row-height-spacious": { "$type": "dimension", "$value": "56px" },
+      "cell-padding-inline": { "$type": "dimension", "$value": "{spacing.primitive.spacing.3}" },
+      "cell-padding-block": { "$type": "dimension", "$value": "{spacing.primitive.spacing.2}" },
+      "header-background": { "$type": "color", "$value": "{color.semantic.light.surface.subtle}" },
+      "numeric-font-variant": { "$type": "string", "$value": "{typography.semantic.numeric.financial}" }
+    },
+    "card": {
+      "padding-compact": { "$type": "dimension", "$value": "{spacing.primitive.spacing.3}" },
+      "background": { "$type": "color", "$value": "{color.semantic.light.surface.default}" },
+      "border-width": { "$type": "dimension", "$value": "{spacing.primitive.border-width.hairline}" },
+      "border-color": { "$type": "color", "$value": "{color.semantic.light.border.subtle}" },
+      "radius": { "$type": "dimension", "$value": "{spacing.primitive.radius.md}" },
+      "padding": { "$type": "dimension", "$value": "{spacing.primitive.spacing.4}" },
+      "padding-spacious": { "$type": "dimension", "$value": "{spacing.primitive.spacing.6}" },
+      "elevation": { "$type": "shadow", "$value": "{spacing.primitive.shadow.none}" }
+    },
+    "status-badge": {
+      "radius": { "$type": "dimension", "$value": "{spacing.primitive.radius.pill}" },
+      "font-size": { "$type": "dimension", "$value": "{typography.primitive.font-size.xs}" },
+      "font-weight": { "$type": "fontWeight", "$value": "{typography.primitive.font-weight.semibold}" },
+      "padding-block": { "$type": "dimension", "$value": "3px" },
+      "padding-inline": { "$type": "dimension", "$value": "9px" },
+      "indicator-size": { "$type": "dimension", "$value": "8px" },
+      "requires-visible-label": { "$type": "string", "$value": "always" }
+    },
+    "focus-indicator": {
+      "outline-style": { "$type": "string", "$value": "solid" },
+      "outline-width": { "$type": "dimension", "$value": "{spacing.primitive.border-width.focus}" },
+      "outline-offset": { "$type": "dimension", "$value": "2px" },
+      "outline-color-light": { "$type": "color", "$value": "{color.semantic.light.focus}" },
+      "outline-color-dark": { "$type": "color", "$value": "{color.semantic.dark.focus}" }
+    },
+    "app-shell": {
+      "header-height": { "$type": "dimension", "$value": "{spacing.primitive.layout.header-height}" },
+      "header-height-mobile": { "$type": "dimension", "$value": "{spacing.primitive.layout.header-height-mobile}" },
+      "sidebar-width": { "$type": "dimension", "$value": "{spacing.primitive.layout.sidebar-width}" },
+      "sidebar-width-collapsed": { "$type": "dimension", "$value": "{spacing.primitive.layout.sidebar-width-collapsed}" },
+      "page-gutter": { "$type": "dimension", "$value": "{spacing.semantic.spacing.page-gutter}" },
+      "page-gutter-tablet": { "$type": "dimension", "$value": "{spacing.primitive.layout.page-gutter-tablet}" },
+      "page-gutter-narrow": { "$type": "dimension", "$value": "{spacing.primitive.layout.page-gutter-narrow}" },
+      "header-z-index": { "$type": "number", "$value": "{spacing.primitive.z-index.header}" },
+      "popover-z-index": { "$type": "number", "$value": "{spacing.primitive.z-index.popover}" },
+      "modal-z-index": { "$type": "number", "$value": "{spacing.primitive.z-index.modal}" }
+    },
+    "motion": {
+      "transition-duration": { "$type": "duration", "$value": "{spacing.primitive.duration.normal}" },
+      "transition-easing": { "$type": "cubicBezier", "$value": "{spacing.primitive.easing.standard}" },
+      "reduced-motion-duration": { "$type": "duration", "$value": "{spacing.primitive.duration.instant}" }
+    }
+  },
+  "theme": {
+    "light": {
+      "button-primary-background": { "$type": "color", "$value": "{color.semantic.light.action.primary}" },
+      "button-primary-foreground": { "$type": "color", "$value": "{color.semantic.light.text.on-primary-action}" },
+      "button-primary-hover": { "$type": "color", "$value": "{color.semantic.light.action.primary-hover}" },
+      "button-primary-active": { "$type": "color", "$value": "{color.semantic.light.action.primary-active}" },
+      "button-disabled-foreground": { "$type": "color", "$value": "{color.semantic.light.action.disabled.text}" },
+      "button-disabled-background": { "$type": "color", "$value": "{color.semantic.light.action.disabled.surface}" },
+      "button-disabled-border": { "$type": "color", "$value": "{color.semantic.light.action.disabled.border}" },
+      "input-border": { "$type": "color", "$value": "{color.semantic.light.border.control}" },
+      "table-header": { "$type": "color", "$value": "{color.semantic.light.surface.subtle}" },
+      "card-background": { "$type": "color", "$value": "{color.semantic.light.surface.default}" },
+      "card-border": { "$type": "color", "$value": "{color.semantic.light.border.subtle}" },
+      "status-neutral-text": { "$type": "color", "$value": "{color.semantic.light.status.neutral.text}" },
+      "status-neutral-surface": { "$type": "color", "$value": "{color.semantic.light.status.neutral.surface}" },
+      "status-information-text": { "$type": "color", "$value": "{color.semantic.light.status.information.text}" },
+      "status-information-surface": { "$type": "color", "$value": "{color.semantic.light.status.information.surface}" },
+      "status-warning-text": { "$type": "color", "$value": "{color.semantic.light.status.warning.text}" },
+      "status-warning-surface": { "$type": "color", "$value": "{color.semantic.light.status.warning.surface}" },
+      "status-blocking-text": { "$type": "color", "$value": "{color.semantic.light.status.blocking.text}" },
+      "status-blocking-surface": { "$type": "color", "$value": "{color.semantic.light.status.blocking.surface}" },
+      "status-verified-text": { "$type": "color", "$value": "{color.semantic.light.status.verified.text}" },
+      "status-verified-surface": { "$type": "color", "$value": "{color.semantic.light.status.verified.surface}" }
+    },
+    "dark": {
+      "button-primary-background": { "$type": "color", "$value": "{color.semantic.dark.action.primary}" },
+      "button-primary-foreground": { "$type": "color", "$value": "{color.semantic.dark.text.on-primary-action}" },
+      "button-primary-hover": { "$type": "color", "$value": "{color.semantic.dark.action.primary-hover}" },
+      "button-primary-active": { "$type": "color", "$value": "{color.semantic.dark.action.primary-active}" },
+      "button-disabled-foreground": { "$type": "color", "$value": "{color.semantic.dark.action.disabled.text}" },
+      "button-disabled-background": { "$type": "color", "$value": "{color.semantic.dark.action.disabled.surface}" },
+      "button-disabled-border": { "$type": "color", "$value": "{color.semantic.dark.action.disabled.border}" },
+      "input-border": { "$type": "color", "$value": "{color.semantic.dark.border.control}" },
+      "table-header": { "$type": "color", "$value": "{color.semantic.dark.surface.subtle}" },
+      "card-background": { "$type": "color", "$value": "{color.semantic.dark.surface.default}" },
+      "card-border": { "$type": "color", "$value": "{color.semantic.dark.border.subtle}" },
+      "status-neutral-text": { "$type": "color", "$value": "{color.semantic.dark.status.neutral.text}" },
+      "status-neutral-surface": { "$type": "color", "$value": "{color.semantic.dark.status.neutral.surface}" },
+      "status-information-text": { "$type": "color", "$value": "{color.semantic.dark.status.information.text}" },
+      "status-information-surface": { "$type": "color", "$value": "{color.semantic.dark.status.information.surface}" },
+      "status-warning-text": { "$type": "color", "$value": "{color.semantic.dark.status.warning.text}" },
+      "status-warning-surface": { "$type": "color", "$value": "{color.semantic.dark.status.warning.surface}" },
+      "status-blocking-text": { "$type": "color", "$value": "{color.semantic.dark.status.blocking.text}" },
+      "status-blocking-surface": { "$type": "color", "$value": "{color.semantic.dark.status.blocking.surface}" },
+      "status-verified-text": { "$type": "color", "$value": "{color.semantic.dark.status.verified.text}" },
+      "status-verified-surface": { "$type": "color", "$value": "{color.semantic.dark.status.verified.surface}" }
+    }
+  }
+}
