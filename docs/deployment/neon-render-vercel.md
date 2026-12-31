@@ -48,10 +48,10 @@ Set these variables in the Render dashboard:
 | `INVOICETRUTH_API_PUBLIC_BASE_URL` | Automatically mapped to Render's `RENDER_EXTERNAL_URL` in the Blueprint |
 | `INVOICETRUTH_WEB_ORIGIN` | Vercel site HTTPS origin, with no path |
 | `INVOICETRUTH_SESSION_SECRET` | Unique random value, at least 32 characters |
-| `INVOICETRUTH_EMAIL_PROVIDER` | `smtp2go_api` |
-| `INVOICETRUTH_EMAIL_API_KEY` | SMTP2GO API key; use HTTPS API from Render Free |
-| `INVOICETRUTH_EMAIL_FROM_ADDRESS` | Verified SMTP2GO sender address |
-| `INVOICETRUTH_SECURITY_ALERT_EMAIL_TO` | Address for security alerts |
+| `INVOICETRUTH_EMAIL_PROVIDER` | `resend_api` for a one-inbox demo |
+| `INVOICETRUTH_EMAIL_API_KEY` | Resend API key with sending access |
+| `INVOICETRUTH_EMAIL_FROM_ADDRESS` | `onboarding@resend.dev` for test delivery to the Resend account email |
+| `INVOICETRUTH_SECURITY_ALERT_EMAIL_TO` | Use the same email address as the Resend account for the demo |
 
 The S3 adapter is configured for path-style requests, which Neon requires. The
 API image now binds to Render's `PORT` value and defaults to 8000 locally.
@@ -79,8 +79,11 @@ The Vercel origin must exactly match `INVOICETRUTH_WEB_ORIGIN` on Render.
 The deployment blueprint runs in `staging` mode and is only for a synthetic
 data demo. Production configuration requires tenant OIDC, a separate
 platform-admin OIDC client, MFA settings, and security alert delivery. Render
-Free blocks outbound SMTP on ports 25, 465, and 587; the configured SMTP2GO
-HTTP API integration sends over HTTPS. Render Free also has no background
+Free blocks outbound SMTP on ports 25, 465, and 587; the configured Resend API
+integration sends over HTTPS. Resend's shared `onboarding@resend.dev` sender
+only delivers to the Resend account email, so this is for one-inbox testing. To
+send account verification to other users, configure and verify a domain you
+control and use a sender on that domain. Render Free also has no background
 worker service, so run `python -m invoicetruth.workers.document` on a trusted
 machine for queued jobs. Do not upload real financial documents or claim
 production readiness with this free setup.

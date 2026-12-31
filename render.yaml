@@ -42,11 +42,11 @@ services:
       - key: INVOICETRUTH_OBJECT_STORAGE_USE_SSL
         value: "true"
       - key: INVOICETRUTH_EMAIL_PROVIDER
-        value: smtp2go_api
+        value: resend_api
       - key: INVOICETRUTH_EMAIL_API_KEY
         sync: false
       - key: INVOICETRUTH_EMAIL_FROM_ADDRESS
-        sync: false
+        value: onboarding@resend.dev
       - key: INVOICETRUTH_SECURITY_ALERT_EMAIL_TO
         sync: false
       - key: INVOICETRUTH_OCR_PDF_TEXT_ENABLED

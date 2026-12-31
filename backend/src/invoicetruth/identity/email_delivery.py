@@ -9,9 +9,25 @@ from invoicetruth.core.config import Environment, Settings
 
 
 def _deliver_message(*, settings: Settings, message: EmailMessage) -> bool:
-    if settings.email_provider == "smtp2go_api":
+    if settings.email_provider in {"smtp2go_api", "resend_api"}:
         if not settings.email_api_key:
             return False
+        if settings.email_provider == "resend_api":
+            response = httpx.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {settings.email_api_key}"},
+                json={
+                    "from": str(message["From"]),
+                    "to": [str(message["To"])],
+                    "subject": str(message["Subject"]),
+                    "text": message.get_content(),
+                },
+                timeout=10,
+            )
+            response.raise_for_status()
+            if not response.json().get("id"):
+                raise RuntimeError("Email provider did not accept the message")
+            return True
         response = httpx.post(
             "https://api.smtp2go.com/v3/email/send",
             headers={"X-Smtp2go-Api-Key": settings.email_api_key},

@@ -95,7 +95,7 @@ class Settings(BaseSettings):
     platform_oidc_redirect_uri: str = "http://127.0.0.1:8000/api/v1/admin/auth/oidc/callback"
     platform_oidc_required_amr: str = "otp,mfa"
 
-    email_provider: Literal["smtp", "smtp2go_api"] = "smtp"
+    email_provider: Literal["smtp", "smtp2go_api", "resend_api"] = "smtp"
     email_api_key: str = ""
     email_smtp_host: str = ""
     email_smtp_port: int = Field(default=587, ge=1, le=65535)
@@ -353,9 +353,19 @@ class Settings(BaseSettings):
                 self.email_from_address
                 and (
                     (self.email_provider == "smtp" and self.email_smtp_host)
-                    or (self.email_provider == "smtp2go_api" and self.email_api_key)
+                    or (
+                        self.email_provider in {"smtp2go_api", "resend_api"}
+                        and self.email_api_key
+                    )
                 )
             )
+            if (
+                self.email_provider == "resend_api"
+                and self.email_from_address.lower().endswith("@resend.dev")
+            ):
+                raise ValueError(
+                    "Production must use a verified email domain, not Resend's shared test sender"
+                )
             if not email_transport_configured or not self.security_alert_email_to:
                 raise ValueError(
                     "Production must configure email delivery and "
