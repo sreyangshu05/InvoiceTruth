@@ -1,0 +1,57 @@
+services:
+  - type: web
+    name: invoicetruth-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infrastructure/docker/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: INVOICETRUTH_ENVIRONMENT
+        value: staging
+      - key: INVOICETRUTH_SERVICE_NAME
+        value: api
+      - key: INVOICETRUTH_API_PUBLIC_BASE_URL
+        fromService:
+          type: web
+          name: invoicetruth-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: INVOICETRUTH_WEB_ORIGIN
+        sync: false
+      - key: INVOICETRUTH_DATABASE_URL
+        sync: false
+      - key: INVOICETRUTH_SESSION_SECRET
+        generateValue: true
+      - key: INVOICETRUTH_DATABASE_POOL_SIZE
+        value: "2"
+      - key: INVOICETRUTH_WORKER_CONCURRENCY
+        value: "1"
+      - key: INVOICETRUTH_OBJECT_STORAGE_BACKEND
+        value: s3
+      - key: INVOICETRUTH_OBJECT_STORAGE_ENDPOINT
+        sync: false
+      - key: INVOICETRUTH_OBJECT_STORAGE_BUCKET
+        sync: false
+      - key: INVOICETRUTH_OBJECT_STORAGE_REGION
+        value: ap-southeast-1
+      - key: INVOICETRUTH_OBJECT_STORAGE_ACCESS_KEY
+        sync: false
+      - key: INVOICETRUTH_OBJECT_STORAGE_SECRET_KEY
+        sync: false
+      - key: INVOICETRUTH_OBJECT_STORAGE_USE_SSL
+        value: "true"
+      - key: INVOICETRUTH_EMAIL_PROVIDER
+        value: smtp2go_api
+      - key: INVOICETRUTH_EMAIL_API_KEY
+        sync: false
+      - key: INVOICETRUTH_EMAIL_FROM_ADDRESS
+        sync: false
+      - key: INVOICETRUTH_SECURITY_ALERT_EMAIL_TO
+        sync: false
+      - key: INVOICETRUTH_OCR_PDF_TEXT_ENABLED
+        value: "true"
+      - key: INVOICETRUTH_OCR_CLASSIFICATION_PROVIDER
+        value: rule_based
+      - key: INVOICETRUTH_OCR_EXTRACTION_PROVIDER
+        value: rule_based

@@ -12,6 +12,7 @@ coverage
 htmlcov
 docs
 *.md
+!backend/README.md
 .env
 .env.*
 !.env.example

@@ -105,3 +105,8 @@ tests                    Cross-package contract and integration tests
 ```
 
 See [Project structure](docs/engineering/project-structure.md) and [Contributing](CONTRIBUTING.md).
+
+For the Render API + Neon demo setup, see
+[Render deployment](docs/deployment/neon-render-vercel.md). The Render Blueprint
+is in `render.yaml`; it targets a synthetic-data staging deployment on Render
+Free, not a production service.

@@ -95,6 +95,8 @@ class Settings(BaseSettings):
     platform_oidc_redirect_uri: str = "http://127.0.0.1:8000/api/v1/admin/auth/oidc/callback"
     platform_oidc_required_amr: str = "otp,mfa"
 
+    email_provider: Literal["smtp", "smtp2go_api"] = "smtp"
+    email_api_key: str = ""
     email_smtp_host: str = ""
     email_smtp_port: int = Field(default=587, ge=1, le=65535)
     email_smtp_username: str = ""
@@ -347,15 +349,17 @@ class Settings(BaseSettings):
                 raise ValueError("Platform staff OIDC redirect URI must use HTTPS in production")
             if not self.platform_oidc_required_amr.strip():
                 raise ValueError("Production must configure platform staff MFA AMR values")
-            if not all(
-                (
-                    self.email_smtp_host,
-                    self.email_from_address,
-                    self.security_alert_email_to,
+            email_transport_configured = bool(
+                self.email_from_address
+                and (
+                    (self.email_provider == "smtp" and self.email_smtp_host)
+                    or (self.email_provider == "smtp2go_api" and self.email_api_key)
                 )
-            ):
+            )
+            if not email_transport_configured or not self.security_alert_email_to:
                 raise ValueError(
-                    "Production must configure SMTP and INVOICETRUTH_SECURITY_ALERT_EMAIL_TO"
+                    "Production must configure email delivery and "
+                    "INVOICETRUTH_SECURITY_ALERT_EMAIL_TO"
                 )
         for name, value in (
             ("OIDC recovery URL", self.oidc_recovery_url),

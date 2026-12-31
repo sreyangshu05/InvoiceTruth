@@ -18,32 +18,40 @@ compute until the allowance resets.
    scopes. Keep the credential values private.
 4. Copy the PostgreSQL connection string and S3-compatible storage endpoint,
    bucket, region, access key, and secret key into Render environment variables
-   using the mapping below. Never commit these values.
+   using the mapping below. Use the standard PostgreSQL URL Neon displays; the
+   app converts its scheme for psycopg. Neon currently displays
+   `ap-southeast-1` as the storage region. Never commit credentials.
 
 ## 2. Configure Render
 
-Create a **Web Service** from this GitHub repository, use the API Dockerfile at
-`infrastructure/docker/api.Dockerfile`, and choose the Free instance for a
-demo. The free service sleeps after inactivity, can restart, and has 512 MB of
-memory. Render has no free Background Worker service; this setup does not make
-the queued document worker reliable or continuously available.
+Use the repository's `render.yaml` Blueprint to create the API **Web Service**
+with the API Dockerfile at `infrastructure/docker/api.Dockerfile`. It selects
+the Free instance and `staging` mode for a synthetic-data demo. The free
+service sleeps after inactivity, can restart, and has 512 MB of memory. Render
+has no free Background Worker service; the separate document worker must be
+run from a machine you control, so hosted queued OCR is not continuously
+available in this free setup.
 
 Set these variables in the Render dashboard:
 
 | Render variable | Value |
 |---|---|
-| `INVOICETRUTH_ENVIRONMENT` | `production` only after all production requirements below are configured |
-| `INVOICETRUTH_DATABASE_URL` | Neon URL, changed from `postgresql://` to `postgresql+psycopg://`; preserve its `sslmode=require` query parameters |
+| `INVOICETRUTH_ENVIRONMENT` | `staging` for the synthetic-data demo; do not call this production-ready |
+| `INVOICETRUTH_DATABASE_URL` | Neon URL as displayed, including `sslmode=require` |
 | `INVOICETRUTH_OBJECT_STORAGE_BACKEND` | `s3` |
 | `INVOICETRUTH_OBJECT_STORAGE_ENDPOINT` | Neon branch's S3 endpoint URL |
 | `INVOICETRUTH_OBJECT_STORAGE_BUCKET` | Exact private Neon bucket name |
-| `INVOICETRUTH_OBJECT_STORAGE_REGION` | `aws-ap-southeast-1` for Singapore |
+| `INVOICETRUTH_OBJECT_STORAGE_REGION` | `ap-southeast-1` for Singapore |
 | `INVOICETRUTH_OBJECT_STORAGE_ACCESS_KEY` | Neon storage credential access key ID |
 | `INVOICETRUTH_OBJECT_STORAGE_SECRET_KEY` | Neon storage credential secret key |
 | `INVOICETRUTH_OBJECT_STORAGE_USE_SSL` | `true` |
-| `INVOICETRUTH_API_PUBLIC_BASE_URL` | Render API HTTPS URL |
+| `INVOICETRUTH_API_PUBLIC_BASE_URL` | Automatically mapped to Render's `RENDER_EXTERNAL_URL` in the Blueprint |
 | `INVOICETRUTH_WEB_ORIGIN` | Vercel site HTTPS origin, with no path |
 | `INVOICETRUTH_SESSION_SECRET` | Unique random value, at least 32 characters |
+| `INVOICETRUTH_EMAIL_PROVIDER` | `smtp2go_api` |
+| `INVOICETRUTH_EMAIL_API_KEY` | SMTP2GO API key; use HTTPS API from Render Free |
+| `INVOICETRUTH_EMAIL_FROM_ADDRESS` | Verified SMTP2GO sender address |
+| `INVOICETRUTH_SECURITY_ALERT_EMAIL_TO` | Address for security alerts |
 
 The S3 adapter is configured for path-style requests, which Neon requires. The
 API image now binds to Render's `PORT` value and defaults to 8000 locally.
@@ -52,6 +60,8 @@ Run database migrations against Neon before the API uses the schema. Do this
 from a trusted local checkout with the Neon URL in the ignored local `.env` or
 the current shell environment; do not put it in a migration command committed
 to the repo. Do not run the sample data seed against a real user database.
+The Render service will restart after environment changes; check `/healthz`
+and Render logs after the first deploy.
 
 ## 3. Configure Vercel
 
@@ -64,14 +74,16 @@ Import the same repository as a static site with:
 
 The Vercel origin must exactly match `INVOICETRUTH_WEB_ORIGIN` on Render.
 
-## 4. Auth, email, and worker requirements
+## 4. Demo scope and production requirements
 
-This repository's production configuration also requires tenant OIDC, a
-separate platform-admin OIDC client, and SMTP/security-alert settings. Render
-Free blocks outbound SMTP on ports 25, 465, and 587. Do not mark this setup
-production-ready until those requirements have a working solution. Render
-Free also has no background-worker service; keep this deployment to a demo
-unless a reliable worker design is added.
+The deployment blueprint runs in `staging` mode and is only for a synthetic
+data demo. Production configuration requires tenant OIDC, a separate
+platform-admin OIDC client, MFA settings, and security alert delivery. Render
+Free blocks outbound SMTP on ports 25, 465, and 587; the configured SMTP2GO
+HTTP API integration sends over HTTPS. Render Free also has no background
+worker service, so run `python -m invoicetruth.workers.document` on a trusted
+machine for queued jobs. Do not upload real financial documents or claim
+production readiness with this free setup.
 
 Keep the IntegrationHub provider flags off and use synthetic documents only.
 Neon Free is quota-limited and this deployment has no production backup or
