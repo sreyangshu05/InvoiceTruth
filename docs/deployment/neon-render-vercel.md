@@ -65,14 +65,34 @@ and Render logs after the first deploy.
 
 ## 3. Configure Vercel
 
-Import the same repository as a static site with:
+Import the same GitHub repository into Vercel and select the `master` production
+branch. Configure the project with:
 
 - Root directory: `apps/web`
+- Framework preset: `Vite`
 - Build command: `npm run build`
 - Output directory: `dist`
-- Environment variable: `VITE_API_BASE_URL=<Render API HTTPS URL>`
+- Node.js version: `24.x` (the app requires Node.js 22.22 or newer and the
+  repository's `.nvmrc` selects Node.js 24)
+- Environment variable: `VITE_API_BASE_URL=https://invoicetruth-api.onrender.com`
 
-The Vercel origin must exactly match `INVOICETRUTH_WEB_ORIGIN` on Render.
+Set the variable for **Production** (and Preview too only if you intend to use
+preview deployments). `VITE_API_BASE_URL` is included in browser code, so it
+must contain only the public API URL, never a credential. The `vercel.json` in
+`apps/web` sends browser routes back to `index.html`, so direct visits and page
+refreshes on routes such as `/login` work.
+
+After Vercel's first deployment, copy its production HTTPS origin, such as
+`https://your-project.vercel.app` (no path and no trailing slash). In Render,
+set `INVOICETRUTH_WEB_ORIGIN` to that exact origin and save the environment
+change so the API restarts. This is required for browser CORS and credentialed
+session requests. If you later add a custom Vercel domain, update this Render
+variable to the exact domain users visit.
+
+Open the Vercel production URL, then refresh a nested route such as `/login`.
+Check `/healthz` on the Render API separately if the frontend reports a network
+or CORS error. Render Free may sleep while idle, so the first API request can
+take time to wake it.
 
 ## 4. Demo scope and production requirements
 
