@@ -23,6 +23,7 @@ dependencies = [
   "Authlib==1.9.1",
   "cryptography==50.0.0",
   "httpx==0.28.1",
+  "lxml==6.2.1",
   "structlog==25.5.0",
   "prometheus-client==0.20.0",
   "pypdfium2==5.15.2",
