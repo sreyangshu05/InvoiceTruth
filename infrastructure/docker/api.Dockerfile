@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Install Python dependencies
 COPY backend/pyproject.toml backend/README.md /app/
+COPY backend/src /app/src
 RUN pip install --no-cache-dir .
 
 # Stage 2: Runtime
@@ -23,6 +24,7 @@ FROM python:3.14.0-slim-bookworm AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/src \
     PORT=8000
 
 WORKDIR /app
