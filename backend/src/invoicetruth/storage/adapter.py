@@ -253,6 +253,9 @@ class MinIOStorageAdapter(StorageAdapter):
                 retries={"max_attempts": 3, "mode": "standard"},
                 connect_timeout=10,
                 read_timeout=30,
+                # Neon Object Storage requires path-style S3 requests. This
+                # mode also works with MinIO and ordinary S3 endpoints.
+                s3={"addressing_style": "path"},
             ),
         )
 

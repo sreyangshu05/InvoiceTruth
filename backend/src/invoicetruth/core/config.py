@@ -220,6 +220,10 @@ class Settings(BaseSettings):
             raise ValueError("INVOICETRUTH_DATABASE_URL must be a PostgreSQL URL")
         if "://" not in value:
             raise ValueError("INVOICETRUTH_DATABASE_URL is malformed")
+        # Neon supplies the generic PostgreSQL URL scheme. This project uses
+        # psycopg 3, so select SQLAlchemy's psycopg dialect explicitly.
+        if value.startswith("postgresql://"):
+            value = "postgresql+psycopg://" + value.removeprefix("postgresql://")
         return value
 
     @field_validator("queue_adapter")
