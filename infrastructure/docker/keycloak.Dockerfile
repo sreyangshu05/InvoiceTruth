@@ -2,7 +2,8 @@
 FROM quay.io/keycloak/keycloak:26.8.4 AS builder
 
 ENV KC_DB=postgres \
-    KC_HEALTH_ENABLED=true
+    KC_HEALTH_ENABLED=true \
+    KC_CACHE=local
 
 RUN /opt/keycloak/bin/kc.sh build
 
@@ -13,6 +14,7 @@ COPY --from=builder /opt/keycloak/ /opt/keycloak/
 
 ENV KC_DB=postgres \
     KC_HEALTH_ENABLED=true \
+    KC_CACHE=local \
     KC_HTTP_ENABLED=true \
     KC_HTTP_HOST=0.0.0.0 \
     KC_HTTP_PORT=10000 \

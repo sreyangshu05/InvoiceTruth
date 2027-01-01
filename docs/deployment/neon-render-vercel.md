@@ -37,6 +37,10 @@ inactivity, and can restart. Keycloak may exceed the Free memory limit, so this
 is a best-effort demo setup. Render has no free Background Worker service; the
 document worker must be run from a machine you control.
 
+The Keycloak Dockerfile sets `KC_CACHE=local` because this free demo runs a
+single Keycloak instance. This disables unused distributed cluster ports; do
+not scale this service to multiple instances with that setting.
+
 Set these variables in the Render dashboard:
 
 | Render variable | Value |
