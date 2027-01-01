@@ -6,7 +6,9 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
 import axios from "axios";
 import { readCsrfToken } from "@/auth";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+const API_BASE_URL = import.meta.env.PROD
+  ? "/api/v1"
+  : import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
 class ApiClient {
   private client: AxiosInstance;

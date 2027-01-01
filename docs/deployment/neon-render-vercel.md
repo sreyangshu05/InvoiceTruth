@@ -115,20 +115,25 @@ branch. Configure the project with:
 - Output directory: `dist`
 - Node.js version: `24.x` (the app requires Node.js 22.22 or newer and the
   repository's `.nvmrc` selects Node.js 24)
-- Environment variable: `VITE_API_BASE_URL=https://invoicetruth-api.onrender.com`
+- Production API requests use Vercel's same-origin `/api/*` rewrite to
+  `https://invoicetruth-api.onrender.com`; no `VITE_API_BASE_URL` variable is
+  needed in Vercel. This keeps the OIDC callback and session cookies on the
+  Vercel origin.
 
-Set the variable for **Production** (and Preview too only if you intend to use
-preview deployments). `VITE_API_BASE_URL` is included in browser code, so it
-must contain only the public API URL, never a credential. The `vercel.json` in
-`apps/web` sends browser routes back to `index.html`, so direct visits and page
-refreshes on routes such as `/login` work.
+Remove any existing `VITE_API_BASE_URL` variable from the Vercel project. The
+production build deliberately sends API calls through the same-origin rewrite.
+The `vercel.json` in `apps/web` sends browser routes back to `index.html`, so
+direct visits and page refreshes on routes such as `/login` work.
 
-After Vercel's first deployment, copy its production HTTPS origin, such as
-`https://your-project.vercel.app` (no path and no trailing slash). In Render,
-set `INVOICETRUTH_WEB_ORIGIN` to that exact origin and save the environment
-change so the API restarts. This is required for browser CORS and credentialed
-session requests. If you later add a custom Vercel domain, update this Render
-variable to the exact domain users visit.
+After Vercel's first deployment, use its production HTTPS origin, currently
+`https://invoice-truth.vercel.app` (no path and no trailing slash). In Render,
+set `INVOICETRUTH_WEB_ORIGIN` to that exact origin and set
+`INVOICETRUTH_OIDC_REDIRECT_URI` to
+`https://invoice-truth.vercel.app/api/v1/auth/oidc/callback`. Save the
+environment change so the API restarts. In the Keycloak `invoicetruth` realm,
+add that exact callback under the `invoicetruth` client's Valid redirect URIs.
+If you later add a custom Vercel domain, update both Render variables and the
+Keycloak redirect URI to match it.
 
 Open the Vercel production URL, then refresh a nested route such as `/login`.
 Check `/healthz` on the Render API separately if the frontend reports a network
