@@ -29,8 +29,10 @@ The repository's `render.yaml` Blueprint defines the API **Web Service** using
 using the custom path `render-keycloak.yaml`; this avoids creating a duplicate
 API service. It builds Keycloak from
 `infrastructure/docker/keycloak.Dockerfile`. Both use Free instances. Keycloak
-uses Neon PostgreSQL with its own `keycloak` schema; the API database URL
-remains separate. Render Free has 512 MB RAM per service, sleeps after
+uses the existing Neon PostgreSQL `public` schema; the API database URL
+remains separate. Keycloak does not create a custom schema automatically, so
+the Blueprint targets `public`, which already exists on Neon. Render Free has
+512 MB RAM per service, sleeps after
 inactivity, and can restart. Keycloak may exceed the Free memory limit, so this
 is a best-effort demo setup. Render has no free Background Worker service; the
 document worker must be run from a machine you control.
@@ -65,11 +67,14 @@ setup:
 
 | Keycloak variable | Value |
 |---|---|
+| `KC_DB_SCHEMA` | `public` (already exists in Neon) |
 | `KC_DB_URL` | `jdbc:postgresql://<direct-Neon-host>/<database>?sslmode=verify-full` |
-| `KC_DB_USERNAME` | Neon database role with permission to create/use the `keycloak` schema |
+| `KC_DB_USERNAME` | Neon database role with permission to create tables in `public` |
 | `KC_DB_PASSWORD` | That role's password |
 
-Use Neon's direct (non-pooler) hostname. Do not include `channel_binding` in
+Use Neon's direct (non-pooler) hostname. The Blueprint sets `KC_DB_SCHEMA` to
+`public`, which exists already; this avoids Keycloak's startup failure when a
+configured custom schema has not been created. Do not include `channel_binding` in
 the JDBC URL; Neon documents that JDBC uses a different parameter name and
 recommends `sslmode=verify-full` when a driver rejects the libpq-style
 `channel_binding` parameter. The Blueprint generates a Keycloak bootstrap admin

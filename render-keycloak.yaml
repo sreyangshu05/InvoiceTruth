@@ -19,7 +19,7 @@ services:
       - key: KC_BOOTSTRAP_ADMIN_PASSWORD
         generateValue: true
       - key: KC_DB_SCHEMA
-        value: keycloak
+        value: public
       - key: KC_DB_POOL_MAX_SIZE
         value: "5"
       - key: KC_DB_URL
