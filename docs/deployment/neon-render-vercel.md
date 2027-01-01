@@ -24,13 +24,16 @@ compute until the allowance resets.
 
 ## 2. Configure Render
 
-Use the repository's `render.yaml` Blueprint to create the API **Web Service**
-with the API Dockerfile at `infrastructure/docker/api.Dockerfile`. It selects
-the Free instance and `staging` mode for a synthetic-data demo. The free
-service sleeps after inactivity, can restart, and has 512 MB of memory. Render
-has no free Background Worker service; the separate document worker must be
-run from a machine you control, so hosted queued OCR is not continuously
-available in this free setup.
+The repository's `render.yaml` Blueprint defines the API **Web Service** using
+`infrastructure/docker/api.Dockerfile`. Deploy Keycloak as a separate Blueprint
+using the custom path `render-keycloak.yaml`; this avoids creating a duplicate
+API service. It builds Keycloak from
+`infrastructure/docker/keycloak.Dockerfile`. Both use Free instances. Keycloak
+uses Neon PostgreSQL with its own `keycloak` schema; the API database URL
+remains separate. Render Free has 512 MB RAM per service, sleeps after
+inactivity, and can restart. Keycloak may exceed the Free memory limit, so this
+is a best-effort demo setup. Render has no free Background Worker service; the
+document worker must be run from a machine you control.
 
 Set these variables in the Render dashboard:
 
@@ -52,6 +55,35 @@ Set these variables in the Render dashboard:
 | `INVOICETRUTH_EMAIL_API_KEY` | Resend API key with sending access |
 | `INVOICETRUTH_EMAIL_FROM_ADDRESS` | `onboarding@resend.dev` for test delivery to the Resend account email |
 | `INVOICETRUTH_SECURITY_ALERT_EMAIL_TO` | Use the same email address as the Resend account for the demo |
+
+Create a separate Render Blueprint: choose **New → Blueprint**, connect this
+repository and the `master` branch, and set **Blueprint Path** to
+`render-keycloak.yaml`. Deploy it; it creates `invoicetruth-keycloak-managed`
+from the repo Dockerfile. Its Render URL is wired automatically to
+`KC_HOSTNAME`. Enter the three requested database values during Blueprint
+setup:
+
+| Keycloak variable | Value |
+|---|---|
+| `KC_DB_URL` | `jdbc:postgresql://<direct-Neon-host>/<database>?sslmode=verify-full` |
+| `KC_DB_USERNAME` | Neon database role with permission to create/use the `keycloak` schema |
+| `KC_DB_PASSWORD` | That role's password |
+
+Use Neon's direct (non-pooler) hostname. Do not include `channel_binding` in
+the JDBC URL; Neon documents that JDBC uses a different parameter name and
+recommends `sslmode=verify-full` when a driver rejects the libpq-style
+`channel_binding` parameter. The Blueprint generates a Keycloak bootstrap admin
+password in Render; retrieve it only from the Keycloak service's Render
+environment settings. After the first successful start, open
+`https://invoicetruth-keycloak-managed.onrender.com/realms/master/.well-known/openid-configuration`
+to verify discovery.
+
+In the hosted Keycloak Admin Console, create the `invoicetruth` realm and a
+confidential `invoicetruth` client with Standard Flow enabled. Add
+`https://invoicetruth-api.onrender.com/api/v1/auth/oidc/callback` under Valid
+Redirect URIs. Put that hosted realm's issuer, client ID, and client secret in
+the API service's `INVOICETRUTH_OIDC_*` variables. Do not use the local
+`127.0.0.1` issuer for Render.
 
 The S3 adapter is configured for path-style requests, which Neon requires. The
 API image now binds to Render's `PORT` value and defaults to 8000 locally.
