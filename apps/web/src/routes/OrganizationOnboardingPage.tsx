@@ -42,6 +42,17 @@ export function OrganizationOnboardingPage() {
         return;
       }
       if (!response.ok) {
+        const problem = (await response.json().catch(() => null)) as
+          | { code?: string; traceId?: string }
+          | null;
+        if (problem?.code === "csrf_validation_failed") {
+          setError("Your sign-in could not be verified. Reload the page and try again.");
+          return;
+        }
+        if (problem?.code === "authentication_required") {
+          setError("Your sign-in has expired. Sign in again, then retry.");
+          return;
+        }
         setError("The organization could not be created. Check your account and try again.");
         return;
       }

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import logging
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -14,6 +15,8 @@ from sqlalchemy.orm import Session
 from invoicetruth.core.config import Settings
 from invoicetruth.core.errors import AppError
 from invoicetruth.db.models import BrowserSession, User
+
+_logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -173,6 +176,7 @@ def verify_csrf_request(
 ) -> None:
     origin = request.headers.get("origin")
     if origin != settings.web_origin:
+        _logger.warning("CSRF validation failed: origin mismatch")
         raise _csrf_rejected()
     cookie_value = request.cookies.get(csrf_cookie_name(settings), "")
     header_value = request.headers.get("x-csrf-token", "")
@@ -182,6 +186,7 @@ def verify_csrf_request(
         or not hmac.compare_digest(cookie_value, header_value)
         or not hmac.compare_digest(_digest(cookie_value), session.csrf_digest)
     ):
+        _logger.warning("CSRF validation failed: token mismatch")
         raise _csrf_rejected()
 
 

@@ -18,7 +18,7 @@ services:
           name: invoicetruth-api
           envVarKey: RENDER_EXTERNAL_URL
       - key: INVOICETRUTH_WEB_ORIGIN
-        sync: false
+        value: https://invoice-truth.vercel.app
       - key: INVOICETRUTH_DATABASE_URL
         sync: false
       - key: INVOICETRUTH_SESSION_SECRET

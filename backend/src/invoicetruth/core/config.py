@@ -228,6 +228,13 @@ class Settings(BaseSettings):
             value = "postgresql+psycopg://" + value.removeprefix("postgresql://")
         return value
 
+    @field_validator("web_origin")
+    @classmethod
+    def web_origin_is_normalized(cls, value: str) -> str:
+        # Browser Origin headers never include a trailing slash. Normalize the
+        # common dashboard configuration form so CORS and CSRF checks agree.
+        return value.rstrip("/")
+
     @field_validator("queue_adapter")
     @classmethod
     def queue_adapter_allowed(cls, value: str) -> str:
