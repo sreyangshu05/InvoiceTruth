@@ -274,6 +274,10 @@ async def start_oidc_login(
     try:
         redirect = await client.authorize_redirect(request, settings.oidc_redirect_uri)
     except Exception as exc:
+        _logger.warning(
+            "OIDC login authorization setup failed",
+            extra={"error_class": type(exc).__name__},
+        )
         raise AppError(
             status=503,
             code="identity_provider_unavailable",
@@ -307,6 +311,7 @@ async def start_oidc_login(
         db.commit()
     except Exception as exc:
         db.rollback()
+        _logger.exception("OIDC login transaction persistence failed")
         raise AppError(
             status=503,
             code="identity_provider_unavailable",
