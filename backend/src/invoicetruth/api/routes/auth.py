@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlencode, urlparse
 from uuid import UUID
 
+import httpx
 from authlib.integrations.starlette_client import OAuth
 from cryptography.fernet import Fernet
 from email_validator import EmailNotValidError, validate_email
@@ -97,7 +98,7 @@ def _satisfies_mfa_assurance(claims: object, required_amr: frozenset[str]) -> bo
     )
 
 
-def _oidc_client(settings: Settings):
+def _oidc_client(settings: Settings, *, keycloak_metadata_fallback: bool = False):
     if not settings.oidc_issuer or not settings.oidc_client_id or not settings.oidc_client_secret:
         raise AppError(
             status=503,
@@ -106,19 +107,39 @@ def _oidc_client(settings: Settings):
             detail="Sign in is not configured.",
         )
     oauth = OAuth()
-    oauth.register(
-        name="invoicetruth",
-        client_id=settings.oidc_client_id,
-        client_secret=settings.oidc_client_secret,
-        server_metadata_url=(
-            settings.oidc_issuer.rstrip("/") + "/.well-known/openid-configuration"
-        ),
-        client_kwargs={
+    issuer = settings.oidc_issuer.rstrip("/")
+    registration: dict[str, object] = {
+        "name": "invoicetruth",
+        "client_id": settings.oidc_client_id,
+        "client_secret": settings.oidc_client_secret,
+        "client_kwargs": {
             "scope": "openid email profile",
             "code_challenge_method": "S256",
         },
-    )
+    }
+    if keycloak_metadata_fallback:
+        parsed_issuer = urlparse(issuer)
+        realm_path = parsed_issuer.path.rstrip("/")
+        if not parsed_issuer.scheme or not parsed_issuer.netloc or "/realms/" not in realm_path:
+            raise ValueError("Keycloak fallback requires a realm issuer URL")
+        endpoint = issuer + "/protocol/openid-connect"
+        registration["server_metadata"] = {
+            "issuer": issuer,
+            "authorization_endpoint": endpoint + "/auth",
+            "token_endpoint": endpoint + "/token",
+            "userinfo_endpoint": endpoint + "/userinfo",
+            "jwks_uri": endpoint + "/certs",
+        }
+    else:
+        registration["server_metadata_url"] = issuer + "/.well-known/openid-configuration"
+    oauth.register(**registration)
     return oauth.create_client("invoicetruth")
+
+
+def _keycloak_discovery_unavailable(exc: Exception) -> bool:
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code >= 500
+    return isinstance(exc, httpx.RequestError)
 
 
 def _browser_binding_cookie_kwargs(settings: Settings) -> dict[str, object]:
@@ -274,16 +295,38 @@ async def start_oidc_login(
     try:
         redirect = await client.authorize_redirect(request, settings.oidc_redirect_uri)
     except Exception as exc:
-        _logger.warning(
-            "OIDC login authorization setup failed",
-            extra={"error_class": type(exc).__name__},
-        )
-        raise AppError(
-            status=503,
-            code="identity_provider_unavailable",
-            title="Sign in unavailable",
-            detail="Sign in is not available right now.",
-        ) from exc
+        if _keycloak_discovery_unavailable(exc):
+            try:
+                fallback_client = _oidc_client(settings, keycloak_metadata_fallback=True)
+                redirect = await fallback_client.authorize_redirect(
+                    request, settings.oidc_redirect_uri
+                )
+                _logger.warning(
+                    "OIDC discovery unavailable; using Keycloak authorization endpoint fallback",
+                    extra={"error_class": type(exc).__name__},
+                )
+            except Exception as fallback_exc:
+                _logger.warning(
+                    "OIDC login authorization setup failed",
+                    extra={"error_class": type(fallback_exc).__name__},
+                )
+                raise AppError(
+                    status=503,
+                    code="identity_provider_unavailable",
+                    title="Sign in unavailable",
+                    detail="Sign in is not available right now.",
+                ) from fallback_exc
+        else:
+            _logger.warning(
+                "OIDC login authorization setup failed",
+                extra={"error_class": type(exc).__name__},
+            )
+            raise AppError(
+                status=503,
+                code="identity_provider_unavailable",
+                title="Sign in unavailable",
+                detail="Sign in is not available right now.",
+            ) from exc
     state = parse_qs(urlparse(redirect.headers["location"]).query).get("state", [None])[0]
     if not state:
         raise AppError(
